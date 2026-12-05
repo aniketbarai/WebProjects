@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'framer-motion';
 
-export default function MobileMenu({ links, active, scrollTo, setMenuOpen, reduced, toggleRef }) {
+export default function MobileMenu({ links, active, scrollTo, setMenuOpen, reduced, toggleRef, onOpenContact }) {
   const menuRef = useRef(null);
   const closing = useRef(false);
   const timer = useRef();
   const [entered, setEntered] = useState(false);
 
-  function close(destination) {
+  function close(destination, afterClose) {
     if (closing.current) return;
     closing.current = true;
     setEntered(false);
     timer.current = setTimeout(() => {
       setMenuOpen(false);
-      if (destination) requestAnimationFrame(() => scrollTo(destination));
+      if (afterClose) requestAnimationFrame(afterClose);
+      else if (destination) requestAnimationFrame(() => scrollTo(destination));
     }, reduced ? 0 : 530);
   }
 
@@ -48,6 +49,9 @@ export default function MobileMenu({ links, active, scrollTo, setMenuOpen, reduc
 
   return createPortal(
     <motion.div ref={menuRef} id="mobile-menu" className="mobile-menu" role="dialog" aria-modal="true" aria-label="Site navigation"
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
       initial={{ clipPath: 'inset(0 0 100% 0)' }}
       animate={{ clipPath: entered ? 'inset(0 0 0% 0)' : 'inset(0 0 100% 0)' }}
       transition={transition}>
@@ -70,7 +74,16 @@ export default function MobileMenu({ links, active, scrollTo, setMenuOpen, reduc
           </motion.a>
         ))}
       </nav>
-      <div className="mobile-menu__bottom page-gutter"><span>LET&apos;S BUILD SOMETHING.</span><a href="mailto:aniketbarai678@gmail.com">GET IN TOUCH ↗</a></div>
+      <div className="mobile-menu__bottom page-gutter">
+        <span>LET&apos;S BUILD SOMETHING.</span>
+        <button
+          type="button"
+          className="mobile-menu__cta"
+          onClick={() => close(null, onOpenContact)}
+        >
+          GET IN TOUCH ↗
+        </button>
+      </div>
     </motion.div>, document.body,
   );
 }

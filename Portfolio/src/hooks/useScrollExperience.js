@@ -87,13 +87,40 @@ export function useScrollExperience({ suspended, reduced, compact, lowPower, onS
   const pinRef = useRef(null);
 
   const scrollTo = useCallback((id) => {
+    if (id === 'hero' || id === 'top') {
+      const lenis = lenisRef.current;
+      if (lenis) {
+        lenis.resize?.();
+        if (lenis.targetScroll === 0 && window.scrollY > 4) {
+          window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+        } else {
+          lenis.scrollTo(0, { duration: reduced ? 0 : 1.15, immediate: reduced, force: true });
+        }
+      } else {
+        window.scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' });
+      }
+      return;
+    }
+
     const element = document.getElementById(id);
     if (!element) return;
-    // A pinned rail must reach the top, not stop below the sticky header.
-    const offset = id === 'projects' && pinRef.current ? 0 : 76;
-    const top = window.scrollY + element.getBoundingClientRect().top - offset;
-    if (lenisRef.current) lenisRef.current.scrollTo(top, { duration: 1.2 });
-    else window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+    // Land at the exact start of the pinned horizontal project rail on desktop.
+    const top =
+      id === 'projects' && pinRef.current?.trigger
+        ? Math.max(0, pinRef.current.trigger.start)
+        : Math.max(0, window.scrollY + element.getBoundingClientRect().top - (id === 'projects' ? 0 : 76));
+
+    const lenis = lenisRef.current;
+    if (lenis) {
+      lenis.resize?.();
+      if (Math.abs((lenis.targetScroll ?? 0) - top) < 2 && Math.abs(window.scrollY - top) > 4) {
+        window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+      } else {
+        lenis.scrollTo(top, { duration: reduced ? 0 : 1.15, immediate: reduced, force: true });
+      }
+    } else {
+      window.scrollTo({ top, behavior: reduced ? 'instant' : 'smooth' });
+    }
   }, [reduced]);
 
   // Keep keyboard focus inside the visible part of a translated project rail.

@@ -15,13 +15,15 @@ export default function ProjectDetail({ project, onClose, reduced }) {
   function requestClose() {
     if (closing.current) return;
     closing.current = true;
+    if (dialogRef.current && !reduced) dialogRef.current.style.clipPath = 'inset(0% 0% 0% 0%)';
     setOpen(false);
-    timer.current = setTimeout(onClose, reduced ? 0 : 680);
+    timer.current = setTimeout(onClose, reduced ? 0 : 620);
   }
 
   useEffect(() => {
+    if (dialogRef.current) dialogRef.current.scrollTop = 0;
     const frame = requestAnimationFrame(() => setOpen(true));
-    closeRef.current?.focus();
+    closeRef.current?.focus({ preventScroll: true });
     const handleKey = event => {
       if (event.key === 'Escape') { event.preventDefault(); requestClose(); return; }
       if (event.key !== 'Tab' || !dialogRef.current) return;
@@ -41,15 +43,38 @@ export default function ProjectDetail({ project, onClose, reduced }) {
     };
   }, []); // A case study remains mounted until its close transition finishes.
 
+  const index = projects.indexOf(project);
+
   return createPortal(
-    <motion.div ref={dialogRef} className="detail-view" role="dialog" aria-modal="true" aria-labelledby="detail-title" tabIndex={-1}
+    <motion.div
+      ref={dialogRef}
+      className="detail-view"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detail-title"
+      tabIndex={-1}
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+      onWheel={event => event.stopPropagation()}
+      onTouchMove={event => event.stopPropagation()}
       initial={{ clipPath: 'inset(100% 0 0 0)' }}
-      animate={{ clipPath: open ? 'inset(0 0 0 0)' : 'inset(100% 0 0 0)' }}
-      transition={reduced ? { duration: 0 } : { duration: 0.68, ease: [0.76, 0, 0.24, 1] }}>
+      animate={{ clipPath: open ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0 0 0)' }}
+      transition={reduced ? { duration: 0 } : { duration: 0.62, ease: [0.76, 0, 0.24, 1] }}
+      onAnimationComplete={() => {
+        if (open && dialogRef.current) dialogRef.current.style.clipPath = 'none';
+      }}
+    >
       <div className="detail-view__top page-gutter">
-        <span className="eyebrow">PROJECT / 0{projects.indexOf(project) + 1}</span>
+        <span className="eyebrow">PROJECT / 0{index + 1}</span>
         {/* Repeating hover-marquee back pill echoing zeeshanali.org's project detail pages */}
-        <button ref={closeRef} type="button" onClick={requestClose} className="detail-view__close detail-view__close--marquee" aria-label={`Close ${project.name} details`}>
+        <button
+          ref={closeRef}
+          type="button"
+          onClick={requestClose}
+          className="detail-view__close detail-view__close--marquee"
+          aria-label={`Close ${project.name} details`}
+        >
           <span className="detail-close__static">← BACK TO WORK</span>
           <span className="detail-close__marquee" aria-hidden="true">
             <span>← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp;</span>
@@ -70,13 +95,19 @@ export default function ProjectDetail({ project, onClose, reduced }) {
         </div>
         <div className="detail-view__bottom">
           <div className="detail-view__tags">{project.stack.map(tag => <span key={tag}>{tag}</span>)}</div>
-          {project.live && (
-            <div className="detail-view__links">
-              <a href={project.live} target="_blank" rel="noopener noreferrer">VISIT LIVE SITE <span aria-hidden="true">↗</span></a>
-            </div>
-          )}
+          <div className="detail-view__links">
+            {project.live && (
+              <a href={project.live} target="_blank" rel="noopener noreferrer">
+                VISIT LIVE SITE <span aria-hidden="true">↗</span>
+              </a>
+            )}
+            <button type="button" onClick={requestClose} className="detail-view__back-btn">
+              ← BACK TO PROJECTS
+            </button>
+          </div>
         </div>
       </div>
-    </motion.div>, document.body,
+    </motion.div>,
+    document.body,
   );
 }

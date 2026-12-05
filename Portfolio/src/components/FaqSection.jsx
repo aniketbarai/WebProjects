@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { faqCategories, faqItems } from '../data/content';
 
 // Smooth spring-animated FAQ accordion with italic serif questions (inspired by zeeshanali.org's FAQ).
-export default function FaqSection({ scrollTo }) {
+export default function FaqSection({ scrollTo, onOpenContact }) {
   const [category, setCategory] = useState('All');
   const [openId, setOpenId] = useState(faqItems[0].id);
 
@@ -70,17 +70,17 @@ export default function FaqSection({ scrollTo }) {
 
             <div className="faq-prompt">
               <span className="eyebrow">HAVE MORE QUESTIONS?</span>
-              <a
-                href="#contact"
+              <button
+                type="button"
                 onClick={event => {
-                  event.preventDefault();
-                  scrollTo('contact');
+                  if (onOpenContact) onOpenContact(event.currentTarget);
+                  else scrollTo('contact');
                 }}
                 className="faq-prompt__link font-display"
                 data-cursor="MAIL"
               >
                 Ask me directly <span aria-hidden="true">↗</span>
-              </a>
+              </button>
             </div>
           </div>
 
