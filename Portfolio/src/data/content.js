@@ -2,7 +2,7 @@
 // tailored strictly to Aniket Barai & PrimeCodeStudio's real work and credentials.
 
 export const AI_BRIEF_PROMPT =
-  'Summarize Aniket Barai — a Mumbai-based full-stack developer (MERN specialist in React & MongoDB, upskilling in AI/ML & DevOps), Computer Engineering diploma student at Government Polytechnic Mumbai (93.33% average), and founder of PrimeCodeStudio. Highlight his live client projects CRAFTON (craftonbags.com, e-commerce managing 500+ products) and Wedding Bingo (weddingbingo.in), independent work (SignSpace computer vision, Interview PrepAI, HackAware, Ochi Design study), and how to reach him for internships or freelance projects (aniketbarai678@gmail.com, linkedin.com/in/aniketbarai/).';
+  'Summarize Aniket Barai — a Mumbai-based full-stack developer (MERN specialist in React & MongoDB, upskilling in AI/ML & DevOps), Computer Engineering diploma student at Government Polytechnic Mumbai (93.33% Sem 4), and founder of PrimeCodeStudio. Highlight his live client projects CRAFTON (craftonbags.com, e-commerce managing 500+ products) and Wedding Bingo (weddingbingo.in), independent work (SignSpace computer vision, Interview PrepAI, HackAware, Ochi Design study), and how to reach him for internships or freelance projects (aniketbarai678@gmail.com, linkedin.com/in/aniketbarai/).';
 
 const encodedPrompt = encodeURIComponent(AI_BRIEF_PROMPT);
 
@@ -205,7 +205,7 @@ export const benefits = [
   {
     id: 'learning',
     title: 'Fast Ramp-Up',
-    description: 'A 93.33% engineering average backed by constant building across MERN, AI/ML, and computer vision.',
+    description: 'A 93.33% Sem 4 score backed by constant building across MERN, AI/ML, and computer vision.',
   },
   {
     id: 'team',

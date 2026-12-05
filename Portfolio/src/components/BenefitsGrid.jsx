@@ -18,6 +18,7 @@ export default function BenefitsGrid() {
         </p>
       </div>
 
+      <p className="mobile-swipe-hint eyebrow" aria-hidden="true">SWIPE CARDS <span>→</span></p>
       <ul className="benefits-grid" data-stagger-group>
         {benefits.map((item, index) => (
           <li key={item.id} className="benefit-card" data-stagger-item>
