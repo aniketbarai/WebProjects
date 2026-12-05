@@ -25,6 +25,7 @@ export default function FounderSpotlight({ scrollTo, onOpenContact }) {
 
   return (
     <div className="spotlight-layout" data-reveal>
+      <p className="mobile-swipe-hint eyebrow" aria-hidden="true">SWIPE PRINCIPLES <span>→</span></p>
       <div className="pillars-grid" data-stagger-group>
         {aboutPillars.map((pillar, index) => (
           <article key={pillar.title} className="pillar-card" data-stagger-item>

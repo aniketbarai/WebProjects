@@ -8,6 +8,8 @@ import SceneLayer from './components/SceneLayer';
 import AvailabilityIntro from './components/AvailabilityIntro';
 import ProjectCard from './components/ProjectCard';
 import ProjectIndex from './components/ProjectIndex';
+import MobileProjectDeck from './components/MobileProjectDeck';
+import MobileDock from './components/MobileDock';
 import AskAiBar from './components/AskAiBar';
 import ShowcaseMarquee from './components/ShowcaseMarquee';
 import Odometer from './components/Odometer';
@@ -147,6 +149,7 @@ function PortfolioSite({ introOpen }) {
     suspended: introOpen,
     reduced: flags.reduced,
     compact: flags.compact,
+    isDeckViewport: flags.isDeckViewport,
     lowPower: flags.lowPower,
     onSectionChange,
   });
@@ -303,32 +306,40 @@ function PortfolioSite({ introOpen }) {
             {/* Multi-row opposing infinite project showcase reel (zeeshanali.org signature) */}
             <ShowcaseMarquee onSelectProject={openProject} />
 
-            {/* 01 / WORK — pinned on desktop; a normal vertical list on mobile/reduced motion. */}
-            <section id="projects" className={`work-section${flags.lowPower ? ' work-section--lite' : ''}`} aria-labelledby="work-title">
+            {/* 01 / WORK — pinned horizontal rail on desktop (>=1024px); swipeable deck of cards on mobile/tablet (<1024px). */}
+            <section id="projects" className={`work-section${flags.lowPower ? ' work-section--lite' : ''}${flags.isDeckViewport ? ' work-section--deck' : ''}`} aria-labelledby="work-title">
               <div className="projects-pin">
                 <div className="work-section__head content-width">
-                  <SectionTop number="01" label="SELECTED WORK" right="CLIENT WORK & INDEPENDENT IDEAS" />
+                  <SectionTop number="01" label="SELECTED WORK" right={flags.isDeckViewport ? 'SWIPE DECK · 06 PROJECTS' : 'CLIENT WORK & INDEPENDENT IDEAS'} />
                   <div className="work-section__title-row">
                     <h2 id="work-title" className="section-title font-display" data-reveal-lines><MaskLine>Ideas made <em className="font-serif">real.</em></MaskLine></h2>
-                    <p data-reveal>From shipped client products to experiments in what comes next. Start with the work.</p>
+                    <p data-reveal>{flags.isDeckViewport ? 'Drag a card left or right to flip through shipped client work and experiments.' : 'From shipped client products to experiments in what comes next. Start with the work.'}</p>
                   </div>
                 </div>
-                <div className="project-viewport">
-                  <div className="project-rail">
-                    {projects.map((project, index) => <ProjectCard key={project.slug} project={project} index={index} onSelect={openProject} onFocus={focusCard} interactive={flags.finePointer && !flags.reduced && !flags.compact && !flags.lowPower} />)}
-                  </div>
-                </div>
-                <div className="work-section__foot content-width eyebrow">
-                  <span>0{projects.length} PROJECTS / 02 CLIENT LAUNCHES</span>
-                  <div className="work-progress" aria-hidden="true">
-                    <span className="work-progress__current">01</span>
-                    <span className="work-progress__track"><span className="work-progress__fill" /></span>
-                    <span>0{projects.length}</span>
-                  </div>
-                  <div className="work-drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={() => { dragRef.current = null; }} data-cursor="DRAG" aria-hidden="true">DRAG TO EXPLORE <span>↔</span></div>
-                </div>
+                {flags.isDeckViewport ? (
+                  <MobileProjectDeck projects={projects} onSelect={openProject} reduced={flags.reduced} />
+                ) : (
+                  <>
+                    <div className="project-viewport">
+                      <div className="project-rail">
+                        {projects.map((project, index) => <ProjectCard key={project.slug} project={project} index={index} onSelect={openProject} onFocus={focusCard} interactive={flags.finePointer && !flags.reduced && !flags.compact && !flags.lowPower} />)}
+                      </div>
+                    </div>
+                    <div className="work-section__foot content-width eyebrow">
+                      <span>0{projects.length} PROJECTS / 02 CLIENT LAUNCHES</span>
+                      <div className="work-progress" aria-hidden="true">
+                        <span className="work-progress__current">01</span>
+                        <span className="work-progress__track"><span className="work-progress__fill" /></span>
+                        <span>0{projects.length}</span>
+                      </div>
+                      <div className="work-drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={stopDrag} onPointerCancel={stopDrag} onLostPointerCapture={() => { dragRef.current = null; }} data-cursor="DRAG" aria-hidden="true">DRAG TO EXPLORE <span>↔</span></div>
+                    </div>
+                  </>
+                )}
               </div>
-              <ProjectIndex onSelect={openProject} enabled={flags.finePointer && !flags.reduced && !flags.compact && !flags.lowPower} />
+              {!flags.isDeckViewport && (
+                <ProjectIndex onSelect={openProject} enabled={flags.finePointer && !flags.reduced && !flags.compact && !flags.lowPower} />
+              )}
             </section>
 
             {/* 02 / ABOUT */}
@@ -352,8 +363,8 @@ function PortfolioSite({ introOpen }) {
                         <small>CLIENT PROJECTS<br />DELIVERED</small>
                       </div>
                       <div>
-                        <Odometer value="93.33%" label="93.33 percent diploma average" className="about-stat-num" />
-                        <small>DIPLOMA<br />AVERAGE</small>
+                        <Odometer value="93.33%" label="93.33 percent diploma Sem 4" className="about-stat-num" />
+                        <small>DIPLOMA<br />SEM 4</small>
                       </div>
                       <div>
                         <Odometer value="06" label="Six featured portfolio builds" className="about-stat-num" />
@@ -477,7 +488,7 @@ function PortfolioSite({ introOpen }) {
                       <span className="eyebrow">SEP 2024 — PRESENT</span>
                       <h4>Diploma in Computer Engineering</h4>
                       <p>Government Polytechnic Mumbai</p>
-                      <strong><Odometer value="93.33%" label="93.33 percent average" /> <span>AVERAGE</span></strong>
+                      <strong><Odometer value="93.33%" label="93.33 percent Sem 4" /> <span>SEM 4</span></strong>
                     </article>
                     <article className="education-entry">
                       <span className="eyebrow">MAR 2024</span>
@@ -567,6 +578,14 @@ function PortfolioSite({ introOpen }) {
           <span>© {new Date().getFullYear()} ANIKET BARAI · PRIMECODESTUDIO. BUILT WITH INTENTION.</span>
           <a href="#hero" onClick={event => navigate(event, 'hero')} className="site-footer__top" data-cursor="TOP">BACK TO TOP ↑</a>
         </footer>
+      )}
+      {flags.compact && (
+        <MobileDock
+          active={active}
+          scrollTo={scrollTo}
+          onOpenContact={openContact}
+          hidden={introOpen || menuOpen || Boolean(selectedProject) || contactOpen}
+        />
       )}
       {selectedProject && (
         <Suspense fallback={<div className="detail-loading eyebrow" role="status">OPENING {selectedProject.name.toUpperCase()}…</div>}>

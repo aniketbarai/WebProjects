@@ -82,7 +82,7 @@ function mountNativeScroll({ onSectionChange, reduced, compact, lowPower }) {
   return () => { stopReveals(); stopSpy(); };
 }
 
-export function useScrollExperience({ suspended, reduced, compact, lowPower, onSectionChange }) {
+export function useScrollExperience({ suspended, reduced, compact, isDeckViewport = false, lowPower, onSectionChange }) {
   const lenisRef = useRef(null);
   const pinRef = useRef(null);
 
@@ -165,7 +165,7 @@ export function useScrollExperience({ suspended, reduced, compact, lowPower, onS
       if (active) cleanup = mountNativeScroll({ onSectionChange, reduced, compact, lowPower });
     });
     return () => { active = false; cleanup(); };
-  }, [suspended, reduced, compact, lowPower, onSectionChange]);
+  }, [suspended, reduced, compact, isDeckViewport, lowPower, onSectionChange]);
 
   return { scrollTo, focusCard, dragTo, lenisRef };
 }
