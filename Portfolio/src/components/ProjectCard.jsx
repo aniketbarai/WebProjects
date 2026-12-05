@@ -6,16 +6,21 @@ export default function ProjectCard({ project, index, onSelect, onFocus, interac
     if (!interactive) return;
     const shell = event.currentTarget;
     const rect = shell.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    const px = (event.clientX - rect.left) / rect.width;
+    const py = (event.clientY - rect.top) / rect.height;
+    const x = px - 0.5;
+    const y = py - 0.5;
     shell.style.setProperty('--tilt-y', `${x * 7}deg`);
     shell.style.setProperty('--tilt-x', `${-y * 5}deg`);
     shell.style.setProperty('--lift-x', `${x * 12}px`);
     shell.style.setProperty('--lift-y', `${y * 12}px`);
+    shell.style.setProperty('--spot-x', `${(px * 100).toFixed(1)}%`);
+    shell.style.setProperty('--spot-y', `${(py * 100).toFixed(1)}%`);
+    shell.style.setProperty('--spot-o', '1');
   }
   function reset(event) {
     const shell = event.currentTarget;
-    ['--tilt-x', '--tilt-y', '--lift-x', '--lift-y'].forEach(property => shell.style.removeProperty(property));
+    ['--tilt-x', '--tilt-y', '--lift-x', '--lift-y', '--spot-x', '--spot-y', '--spot-o'].forEach(property => shell.style.removeProperty(property));
   }
 
   return (

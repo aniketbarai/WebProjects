@@ -30,7 +30,7 @@ export function clearReveals(elements) {
 export function mountNativeReveals() {
   if (typeof window.IntersectionObserver !== 'function') return () => {};
   const staged = stageReveals([
-    ...document.querySelectorAll('[data-reveal], [data-reveal-lines], .project-card'),
+    ...document.querySelectorAll('[data-reveal], [data-reveal-lines], [data-stagger-group], .project-card'),
   ]);
   const stagedSet = new Set(staged);
   let observer;

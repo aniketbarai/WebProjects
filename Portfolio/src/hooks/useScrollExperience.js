@@ -1,24 +1,52 @@
 import { useCallback, useLayoutEffect, useRef } from 'react';
 import { mountNativeReveals } from './scrollReveals';
 
-const sectionIds = ['hero', 'projects', 'about', 'skills', 'experience', 'education', 'contact'];
+const navSectionMap = [
+  ['hero', 'hero'],
+  ['projects', 'projects'],
+  ['about', 'about'],
+  ['principles', 'about'],
+  ['skills', 'skills'],
+  ['roadmap', 'roadmap'],
+  ['experience', 'experience'],
+  ['education', 'experience'],
+  ['faq', 'faq'],
+  ['contact', 'contact'],
+];
 const clamp = (min, max, value) => Math.max(min, Math.min(max, value));
 
 function mountNativeSpy(onSectionChange, mobileMotion) {
   let frame = 0;
   const cards = mobileMotion ? [...document.querySelectorAll('.project-card')] : [];
   const work = mobileMotion ? document.querySelector('.work-section') : null;
+  const roadmapList = document.querySelector('.roadmap-list');
+  const roadmapFill = document.querySelector('.roadmap-rail__fill');
+  const timeline = document.querySelector('.timeline');
+  const timelineFill = document.querySelector('.timeline__line-fill');
+
   if (mobileMotion) work?.classList.add('work-section--mobile-motion');
   const update = () => {
     const center = window.innerHeight * 0.48;
-    const current = sectionIds.find(id => {
+    const match = navSectionMap.find(([id]) => {
       const rect = document.getElementById(id)?.getBoundingClientRect();
       return rect && rect.top <= center && rect.bottom > center;
     });
-    onSectionChange(current || (window.scrollY ? 'contact' : 'hero'));
+    onSectionChange(match ? match[1] : (window.scrollY ? 'contact' : 'hero'));
     const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const progress = document.querySelector('.nav-progress');
     if (progress) progress.style.transform = `scaleX(${window.scrollY / max})`;
+
+    if (roadmapList && roadmapFill) {
+      const r = roadmapList.getBoundingClientRect();
+      const p = clamp(0, 1, (window.innerHeight * 0.72 - r.top) / Math.max(1, r.height));
+      roadmapFill.style.transform = `scaleY(${p})`;
+    }
+    if (timeline && timelineFill) {
+      const r = timeline.getBoundingClientRect();
+      const p = clamp(0, 1, (window.innerHeight * 0.75 - r.top) / Math.max(1, r.height));
+      timelineFill.style.transform = `scaleY(${p})`;
+    }
+
     const workRect = mobileMotion && work?.getBoundingClientRect();
     if (workRect && workRect.bottom > 0 && workRect.top < window.innerHeight) {
       const midpoint = window.innerHeight / 2;

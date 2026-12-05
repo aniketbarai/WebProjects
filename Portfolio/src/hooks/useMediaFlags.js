@@ -7,7 +7,12 @@ function readFlags() {
     reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     compact: window.matchMedia('(max-width: 800px)').matches,
     finePointer: window.matchMedia('(hover: hover) and (pointer: fine)').matches,
-    lowPower: Boolean(connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)),
+    // Reserve lite fallback for truly constrained connections/hardware so standard laptops get full motion.
+    lowPower: Boolean(
+      connection?.saveData ||
+      (navigator.deviceMemory && navigator.deviceMemory <= 2) ||
+      (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2),
+    ),
   };
 }
 

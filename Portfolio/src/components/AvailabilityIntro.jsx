@@ -66,15 +66,46 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
     };
   }, [dismiss]);
 
+  function handlePointerMove(event) {
+    if (closingRef.current || event.pointerType !== 'mouse') return;
+    const card = dialogRef.current;
+    if (!card) return;
+    const rect = card.getBoundingClientRect();
+    const x = (event.clientX - rect.left) / rect.width - 0.5;
+    const y = (event.clientY - rect.top) / rect.height - 0.5;
+    card.style.setProperty('--intro-rx', `${(-y * 4.5).toFixed(2)}deg`);
+    card.style.setProperty('--intro-ry', `${(x * 5.5).toFixed(2)}deg`);
+    card.style.setProperty('--intro-sx', `${((x + 0.5) * 100).toFixed(1)}%`);
+    card.style.setProperty('--intro-sy', `${((y + 0.5) * 100).toFixed(1)}%`);
+  }
+
+  function resetTilt() {
+    const card = dialogRef.current;
+    if (!card) return;
+    ['--intro-rx', '--intro-ry', '--intro-sx', '--intro-sy'].forEach(p => card.style.removeProperty(p));
+  }
+
   return (
     <div className={`intro-screen${closing ? ' intro-screen--closing' : ''}`}>
-      <section ref={dialogRef} className={`intro-card${closing ? ' intro-card--closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="intro-title" aria-describedby="intro-copy intro-timing">
+      <section
+        ref={dialogRef}
+        className={`intro-card${closing ? ' intro-card--closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="intro-title"
+        aria-describedby="intro-copy intro-timing"
+        onPointerMove={handlePointerMove}
+        onPointerLeave={resetTilt}
+      >
+        <div className="intro-card__timer" aria-hidden="true">
+          <span />
+        </div>
         <header className="intro-card__top">
           <span className="intro-card__brand font-display">ANIKET BARAI<span className="accent-dot">.</span></span>
           <button ref={closeRef} className={`intro-card__close${closing ? ' intro-card__close--closing' : ''}`} type="button" onClick={dismiss} aria-label="Close introduction and view portfolio"><span>CLOSE</span></button>
         </header>
         <div className="intro-card__body">
-          <p id="intro-timing" className="intro-card__eyebrow eyebrow"><span className="availability__dot" aria-hidden="true" /> AUTO-CLOSES IN 5S</p>
+          <p id="intro-timing" className="intro-card__eyebrow eyebrow"><span className="availability__dot availability__dot--pulse" aria-hidden="true" /> AUTO-CLOSES IN 5S</p>
           <h1 id="intro-title" className="intro-card__title font-display">Open to <em className="font-serif">internships</em><br />{' '}&amp; freelance projects<span className="accent-dot">.</span></h1>
           <p id="intro-copy" className="intro-card__copy">Thank you for visiting my portfolio. If you have an opportunity or a project in mind, I would be glad to connect.</p>
           <dl className="intro-card__details">
