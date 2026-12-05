@@ -48,7 +48,14 @@ export default function ProjectDetail({ project, onClose, reduced }) {
       transition={reduced ? { duration: 0 } : { duration: 0.68, ease: [0.76, 0, 0.24, 1] }}>
       <div className="detail-view__top page-gutter">
         <span className="eyebrow">PROJECT / 0{projects.indexOf(project) + 1}</span>
-        <button ref={closeRef} type="button" onClick={requestClose} className="detail-view__close" aria-label={`Close ${project.name} details`}>CLOSE</button>
+        {/* Repeating hover-marquee back pill echoing zeeshanali.org's project detail pages */}
+        <button ref={closeRef} type="button" onClick={requestClose} className="detail-view__close detail-view__close--marquee" aria-label={`Close ${project.name} details`}>
+          <span className="detail-close__static">← BACK TO WORK</span>
+          <span className="detail-close__marquee" aria-hidden="true">
+            <span>← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp;</span>
+            <span>← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp; ← BACK TO WORK &nbsp;·&nbsp;</span>
+          </span>
+        </button>
       </div>
       <div className="detail-view__body content-width">
         <div className="detail-view__intro">

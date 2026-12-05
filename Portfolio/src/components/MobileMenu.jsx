@@ -57,12 +57,20 @@ export default function MobileMenu({ links, active, scrollTo, setMenuOpen, reduc
       </div>
       <nav aria-label="Mobile navigation" className="mobile-menu__links page-gutter">
         {links.map(([id, title], index) => (
-          <a key={id} href={`#${id}`} onClick={event => navigate(event, id)} aria-current={active === id ? 'location' : undefined}>
+          <motion.a
+            key={id}
+            href={`#${id}`}
+            onClick={event => navigate(event, id)}
+            aria-current={active === id ? 'location' : undefined}
+            initial={reduced ? false : { opacity: 0, y: 24 }}
+            animate={entered ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={reduced ? { duration: 0 } : { duration: 0.42, delay: entered ? 0.08 + index * 0.045 : 0, ease: [0.16, 1, 0.3, 1] }}
+          >
             <span className="eyebrow">0{index + 1}</span><span>{title}</span><span aria-hidden="true">↗</span>
-          </a>
+          </motion.a>
         ))}
       </nav>
-      <div className="mobile-menu__bottom page-gutter"><span>LET'S BUILD SOMETHING.</span><a href="mailto:aniketbarai678@gmail.com">GET IN TOUCH ↗</a></div>
+      <div className="mobile-menu__bottom page-gutter"><span>LET&apos;S BUILD SOMETHING.</span><a href="mailto:aniketbarai678@gmail.com">GET IN TOUCH ↗</a></div>
     </motion.div>, document.body,
   );
 }

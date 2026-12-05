@@ -6,8 +6,9 @@ const links = [
   ['projects', 'Work'],
   ['about', 'About'],
   ['skills', 'Expertise'],
+  ['roadmap', 'Roadmap'],
   ['experience', 'Experience'],
-  ['education', 'Education'],
+  ['faq', 'FAQ'],
   ['contact', 'Contact'],
 ];
 
@@ -26,7 +27,10 @@ export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen,
           <nav className="desktop-nav" aria-label="Primary navigation">
             {links.map(([id, title]) => (
               <a key={id} href={`#${id}`} onClick={event => navigate(event, id)} aria-current={active === id ? 'location' : undefined} data-cursor="GO">
-                {title}
+                <span className="nav-link-roll">
+                  <span>{title}</span>
+                  <span aria-hidden="true">{title}</span>
+                </span>
               </a>
             ))}
           </nav>
