@@ -9,12 +9,14 @@ class CanvasBoundary extends Component {
   render() { return this.state.failed ? null : this.props.children; }
 }
 
-export default function SceneLayer({ reduced, compact, lowPower, active, obscured, defer = false }) {
+export default function SceneLayer({ reduced, compact, lowPower, active, obscured, theme = 'light', defer = false }) {
   const [load, setLoad] = useState(false);
   const [ready, setReady] = useState(false);
   const canRender = !defer && !reduced && !compact && !lowPower;
   // Without animated 3D, avoid repeating one fixed shape over every paragraph.
   const staticClass = canRender || active === 'hero' ? '' : active === 'contact' ? ' scene-layer--contact' : ' scene-layer--quiet';
+  // Work section is always dark; Contact inverts the active theme.
+  const isDarkSurface = active === 'projects' || (active === 'contact' ? theme === 'light' : theme === 'dark');
 
   useEffect(() => {
     if (!canRender) { setLoad(false); setReady(false); return undefined; }
@@ -41,7 +43,9 @@ export default function SceneLayer({ reduced, compact, lowPower, active, obscure
       <div className="scene-placeholder" />
       {canRender && load && (
         <CanvasBoundary onFailure={() => setReady(false)}>
-          <Suspense fallback={null}><ThreeScene onReady={() => setReady(true)} paused={obscured} /></Suspense>
+          <Suspense fallback={null}>
+            <ThreeScene onReady={() => setReady(true)} paused={obscured} isDarkSurface={isDarkSurface} />
+          </Suspense>
         </CanvasBoundary>
       )}
     </div>

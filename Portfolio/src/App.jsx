@@ -19,8 +19,10 @@ import RoadmapSection from './components/RoadmapSection';
 import BenefitsGrid from './components/BenefitsGrid';
 import FaqSection from './components/FaqSection';
 import { TechGlyph } from './components/BrandIcons';
+import { copyToClipboard } from './utils/clipboard';
 
 const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
+const ContactModal = lazy(() => import('./components/ContactModal'));
 const CustomCursor = lazy(() => import('./components/CustomCursor'));
 const marqueeItems = ['Java', 'JavaScript', 'Python', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'OpenCV'];
 const skillGroups = [
@@ -123,17 +125,24 @@ function PortfolioSite({ introOpen }) {
   const [active, setActive] = useState('hero');
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
+  const [contactOpen, setContactOpen] = useState(false);
   const [emailCopied, setEmailCopied] = useState(false);
   const [clock, setClock] = useState(getMumbaiClock);
   const copyTimerRef = useRef(null);
   const dragRef = useRef(null);
   const projectOpener = useRef(null);
+  const contactOpener = useRef(null);
   const onSectionChange = useCallback(id => setActive(id), []);
   const openProject = useCallback((project, trigger) => {
     projectOpener.current = trigger || document.activeElement;
     setSelectedProject(project);
   }, []);
   const closeProject = useCallback(() => setSelectedProject(null), []);
+  const openContact = useCallback((trigger) => {
+    contactOpener.current = trigger || document.activeElement;
+    setContactOpen(true);
+  }, []);
+  const closeContact = useCallback(() => setContactOpen(false), []);
   const { scrollTo, focusCard, dragTo, lenisRef } = useScrollExperience({
     suspended: introOpen,
     reduced: flags.reduced,
@@ -157,7 +166,7 @@ function PortfolioSite({ introOpen }) {
   }, [theme]);
 
   useEffect(() => {
-    const locked = introOpen || menuOpen || Boolean(selectedProject);
+    const locked = introOpen || menuOpen || Boolean(selectedProject) || contactOpen;
     const oldOverflow = document.body.style.overflow;
     const main = document.getElementById('site-main');
     const footer = document.getElementById('site-footer');
@@ -171,7 +180,7 @@ function PortfolioSite({ introOpen }) {
       if (main) main.inert = false;
       if (footer) footer.inert = false;
     };
-  }, [introOpen, menuOpen, selectedProject, lenisRef]);
+  }, [introOpen, menuOpen, selectedProject, contactOpen, lenisRef]);
 
   // The opening button becomes inert behind the lazy dialog. Restore focus
   // only after the dialog unmounts and the background has been unlocked.
@@ -183,20 +192,25 @@ function PortfolioSite({ introOpen }) {
     return () => cancelAnimationFrame(frame);
   }, [selectedProject]);
 
+  useEffect(() => {
+    if (contactOpen || !contactOpener.current) return undefined;
+    const opener = contactOpener.current;
+    contactOpener.current = null;
+    const frame = requestAnimationFrame(() => { if (opener?.isConnected) opener.focus({ preventScroll: true }); });
+    return () => cancelAnimationFrame(frame);
+  }, [contactOpen]);
+
   function navigate(event, id) {
     event.preventDefault();
     scrollTo(id);
   }
 
   async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText('aniketbarai678@gmail.com');
-      setEmailCopied(true);
-      clearTimeout(copyTimerRef.current);
-      copyTimerRef.current = window.setTimeout(() => setEmailCopied(false), 2200);
-    } catch {
-      setEmailCopied(false);
-    }
+    const ok = await copyToClipboard('aniketbarai678@gmail.com');
+    if (!ok) return;
+    setEmailCopied(true);
+    clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = window.setTimeout(() => setEmailCopied(false), 2200);
   }
 
   function startDrag(event) {
@@ -216,9 +230,9 @@ function PortfolioSite({ introOpen }) {
 
   return (
     <>
-      <Navbar active={active} scrollTo={scrollTo} theme={theme} toggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')} menuOpen={menuOpen} setMenuOpen={setMenuOpen} reduced={flags.reduced} />
-      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject)} />
-      {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && (
+      <Navbar active={active} scrollTo={scrollTo} theme={theme} toggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')} menuOpen={menuOpen} setMenuOpen={setMenuOpen} reduced={flags.reduced} onOpenContact={openContact} />
+      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen} />
+      {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && !contactOpen && (
         <Suspense fallback={null}><CustomCursor enabled /></Suspense>
       )}
 
@@ -357,7 +371,7 @@ function PortfolioSite({ introOpen }) {
                 <DomainsGrid />
 
                 {/* Editorial hashtag pillars + Founder quick-connect card */}
-                <FounderSpotlight scrollTo={scrollTo} />
+                <FounderSpotlight scrollTo={scrollTo} onOpenContact={openContact} />
               </div>
             </section>
 
@@ -482,7 +496,7 @@ function PortfolioSite({ introOpen }) {
             </section>
 
             {/* 05B / INTERACTIVE FAQ ACCORDION */}
-            <FaqSection scrollTo={scrollTo} />
+            <FaqSection scrollTo={scrollTo} onOpenContact={openContact} />
 
             {/* 06 / CONTACT */}
             <section id="contact" className="contact-section section-space" aria-labelledby="contact-title">
@@ -491,8 +505,14 @@ function PortfolioSite({ introOpen }) {
                 <SectionTop number="06" label="CONTACT" right="THE NEXT PROJECT STARTS HERE" />
                 <p className="contact-section__overline eyebrow" data-reveal><span className="availability__dot availability__dot--pulse" /> AVAILABLE FOR INTERNSHIPS &amp; FREELANCE</p>
                 <h2 id="contact-title" className="contact-title font-display" data-reveal-lines><MaskLine>Have something</MaskLine><MaskLine><em className="font-serif">worth building?</em></MaskLine></h2>
-                {/* Kinetic hover-marquee CTA inspired by zeeshanali.org's repeating Framer buttons */}
-                <a className="contact-section__cta contact-section__cta--marquee font-display" href="mailto:aniketbarai678@gmail.com" data-magnetic data-cursor="MAIL">
+                {/* Kinetic hover-marquee CTA opening interactive Let's Talk composer */}
+                <button
+                  type="button"
+                  className="contact-section__cta contact-section__cta--marquee font-display"
+                  onClick={event => openContact(event.currentTarget)}
+                  data-magnetic
+                  data-cursor="MAIL"
+                >
                   <span className="cta-static">
                     <span>LET&apos;S TALK</span>
                     <span className="cta-static__arrow" aria-hidden="true">↗</span>
@@ -503,7 +523,7 @@ function PortfolioSite({ introOpen }) {
                       <span>LET&apos;S TALK ↗ &nbsp;·&nbsp; START A PROJECT ↗ &nbsp;·&nbsp; HIRE ANIKET ↗ &nbsp;·&nbsp; </span>
                     </span>
                   </span>
-                </a>
+                </button>
                 <div className="contact-grid" data-reveal>
                   <div>
                     <span className="eyebrow">DROP ME A LINE</span>
@@ -545,12 +565,17 @@ function PortfolioSite({ introOpen }) {
       {!introOpen && (
         <footer id="site-footer" className="site-footer content-width eyebrow">
           <span>© {new Date().getFullYear()} ANIKET BARAI · PRIMECODESTUDIO. BUILT WITH INTENTION.</span>
-          <a href="#hero" onClick={event => navigate(event, 'hero')} data-cursor="TOP">BACK TO TOP ↑</a>
+          <a href="#hero" onClick={event => navigate(event, 'hero')} className="site-footer__top" data-cursor="TOP">BACK TO TOP ↑</a>
         </footer>
       )}
       {selectedProject && (
         <Suspense fallback={<div className="detail-loading eyebrow" role="status">OPENING {selectedProject.name.toUpperCase()}…</div>}>
           <ProjectDetail key={selectedProject.slug} project={selectedProject} onClose={closeProject} reduced={flags.reduced} />
+        </Suspense>
+      )}
+      {contactOpen && (
+        <Suspense fallback={<div className="detail-loading eyebrow" role="status">OPENING CONTACT…</div>}>
+          <ContactModal onClose={closeContact} reduced={flags.reduced} />
         </Suspense>
       )}
     </>

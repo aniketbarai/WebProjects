@@ -86,7 +86,12 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
   }
 
   return (
-    <div className={`intro-screen${closing ? ' intro-screen--closing' : ''}`}>
+    <div
+      className={`intro-screen${closing ? ' intro-screen--closing' : ''}`}
+      data-lenis-prevent
+      data-lenis-prevent-wheel
+      data-lenis-prevent-touch
+    >
       <section
         ref={dialogRef}
         className={`intro-card${closing ? ' intro-card--closing' : ''}`}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AI_BRIEF_PROMPT, askAiProviders } from '../data/content';
 import { AiProviderIcon } from './BrandIcons';
+import { copyToClipboard } from '../utils/clipboard';
 
 // Inspired by zeeshanali.org's hero "Ask AI about ..." quick-launch bar.
 export default function AskAiBar() {
@@ -10,14 +11,11 @@ export default function AskAiBar() {
   useEffect(() => () => clearTimeout(timerRef.current), []);
 
   async function copyBrief() {
-    try {
-      await navigator.clipboard.writeText(AI_BRIEF_PROMPT);
-      setCopied(true);
-      clearTimeout(timerRef.current);
-      timerRef.current = window.setTimeout(() => setCopied(false), 2200);
-    } catch {
-      setCopied(false);
-    }
+    const ok = await copyToClipboard(AI_BRIEF_PROMPT);
+    if (!ok) return;
+    setCopied(true);
+    clearTimeout(timerRef.current);
+    timerRef.current = window.setTimeout(() => setCopied(false), 2200);
   }
 
   return (

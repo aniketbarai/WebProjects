@@ -15,7 +15,7 @@ function getMumbaiTime() {
 }
 
 // Editorial hashtag pillar cards + Founder Quick-Connect profile card inspired by zeeshanali.org.
-export default function FounderSpotlight({ scrollTo }) {
+export default function FounderSpotlight({ scrollTo, onOpenContact }) {
   const [time, setTime] = useState(getMumbaiTime);
 
   useEffect(() => {
@@ -98,18 +98,18 @@ export default function FounderSpotlight({ scrollTo }) {
           </a>
         </div>
 
-        <a
-          href="#contact"
+        <button
+          type="button"
           onClick={event => {
-            event.preventDefault();
-            scrollTo('contact');
+            if (onOpenContact) onOpenContact(event.currentTarget);
+            else scrollTo('contact');
           }}
           className="founder-card__more eyebrow"
           data-cursor="MAIL"
         >
           <span>START A CONVERSATION</span>
           <span aria-hidden="true">→</span>
-        </a>
+        </button>
       </aside>
     </div>
   );

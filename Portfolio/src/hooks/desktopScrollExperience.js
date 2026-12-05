@@ -24,9 +24,24 @@ const clamp = gsap.utils.clamp;
 // Dynamically loaded only on capable, motion-enabled desktops. One cleanup
 // disposes every trigger, ticker listener and Lenis instance on resize/unmount.
 export function mountDesktopScroll({ lenisRef, pinRef, onSectionChange }) {
-  const lenis = new Lenis({ duration: 1.15, smoothWheel: true, wheelMultiplier: 0.9, autoRaf: false });
+  const lenis = new Lenis({
+    duration: 1.15,
+    smoothWheel: true,
+    wheelMultiplier: 0.9,
+    autoRaf: false,
+    // Always allow native wheel/touch scrolling inside overlays & modals even when Lenis is paused.
+    prevent: node =>
+      Boolean(
+        node?.closest?.(
+          '.detail-view, .contact-modal-backdrop, .mobile-menu, .intro-screen, [data-lenis-prevent]',
+        ),
+      ),
+  });
   lenisRef.current = lenis;
-  const sync = () => ScrollTrigger.update();
+  const sync = () => {
+    ScrollTrigger.update();
+    window.dispatchEvent(new Event('portfolio:scroll'));
+  };
   lenis.on('scroll', sync);
   const tick = time => lenis.raf(time * 1000); // GSAP seconds → Lenis milliseconds
   gsap.ticker.add(tick);

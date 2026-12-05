@@ -12,7 +12,7 @@ const links = [
   ['contact', 'Contact'],
 ];
 
-export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen, setMenuOpen, reduced }) {
+export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen, setMenuOpen, reduced, onOpenContact }) {
   const toggleRef = useRef(null);
   function navigate(event, id) { event.preventDefault(); scrollTo(id); }
 
@@ -52,7 +52,7 @@ export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen,
 
       {menuOpen && (
         <Suspense fallback={createPortal(<div id="mobile-menu" className="mobile-menu mobile-menu--loading" role="status">OPENING NAVIGATION…</div>, document.body)}>
-          <MobileMenu links={links} active={active} scrollTo={scrollTo} setMenuOpen={setMenuOpen} reduced={reduced} toggleRef={toggleRef} />
+          <MobileMenu links={links} active={active} scrollTo={scrollTo} setMenuOpen={setMenuOpen} reduced={reduced} toggleRef={toggleRef} onOpenContact={onOpenContact} />
         </Suspense>
       )}
     </>
