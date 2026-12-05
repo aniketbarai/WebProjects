@@ -23,6 +23,10 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
   const roadmapFill = document.querySelector('.roadmap-rail__fill');
   const timeline = document.querySelector('.timeline');
   const timelineFill = document.querySelector('.timeline__line-fill');
+  const kineticBanner = mobileMotion ? document.querySelector('.kinetic-banner') : null;
+  const kineticLeft = kineticBanner?.querySelector('.kinetic-banner__row--left');
+  const kineticRight = kineticBanner?.querySelector('.kinetic-banner__row--right');
+  const ghostWords = mobileMotion ? [...document.querySelectorAll('.ghost-word')] : [];
 
   if (mobileMotion) work?.classList.add('work-section--mobile-motion');
   const update = () => {
@@ -45,6 +49,28 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
       const r = timeline.getBoundingClientRect();
       const p = clamp(0, 1, (window.innerHeight * 0.75 - r.top) / Math.max(1, r.height));
       timelineFill.style.transform = `scaleY(${p})`;
+    }
+
+    // Opposing scroll-scrubbed kinetic "HOW I BUILD" marquee rows on mobile
+    if (kineticBanner && kineticLeft && kineticRight) {
+      const kr = kineticBanner.getBoundingClientRect();
+      if (kr.bottom > -40 && kr.top < window.innerHeight + 40) {
+        const kp = (window.innerHeight - kr.top) / (window.innerHeight + kr.height);
+        const shift = (kp - 0.5) * 140;
+        kineticLeft.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
+        kineticRight.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+      }
+    }
+
+    // Subtle scroll parallax for section watermark typography on mobile
+    if (ghostWords.length) {
+      const vh = window.innerHeight;
+      ghostWords.forEach(word => {
+        const rect = word.parentElement?.getBoundingClientRect();
+        if (!rect || rect.bottom < 0 || rect.top > vh) return;
+        const p = (vh * 0.5 - (rect.top + rect.height * 0.3)) / vh;
+        word.style.transform = `translate3d(0, ${(clamp(-1, 1, p) * 26).toFixed(1)}px, 0)`;
+      });
     }
 
     const workRect = mobileMotion && work?.getBoundingClientRect();
@@ -73,6 +99,9 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
     cancelAnimationFrame(frame);
     work?.classList.remove('work-section--mobile-motion');
     cards.forEach(card => card.style.removeProperty('--mobile-parallax'));
+    kineticLeft?.style.removeProperty('transform');
+    kineticRight?.style.removeProperty('transform');
+    ghostWords.forEach(word => word.style.removeProperty('transform'));
   };
 }
 
