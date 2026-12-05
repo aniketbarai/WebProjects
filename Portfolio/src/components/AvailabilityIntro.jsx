@@ -10,12 +10,16 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
   const exitTimer = useRef(null);
   const autoCloseTimer = useRef(null);
   const closingRef = useRef(false);
+  const swipeRef = useRef(null);
   const [closing, setClosing] = useState(false);
+  const [secondsLeft, setSecondsLeft] = useState(Math.ceil(AUTO_CLOSE_DELAY / 1000));
+  const [swipeY, setSwipeY] = useState(0);
 
   const dismiss = useCallback(() => {
     if (closingRef.current) return;
     closingRef.current = true;
     clearTimeout(autoCloseTimer.current);
+    setSwipeY(0);
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       onClose();
       return;
@@ -29,7 +33,13 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
 
   useEffect(() => {
     autoCloseTimer.current = window.setTimeout(dismiss, AUTO_CLOSE_DELAY);
-    return () => clearTimeout(autoCloseTimer.current);
+    const countdown = window.setInterval(() => {
+      setSecondsLeft(prev => (prev > 1 ? prev - 1 : 1));
+    }, 1000);
+    return () => {
+      clearTimeout(autoCloseTimer.current);
+      clearInterval(countdown);
+    };
   }, [dismiss]);
 
   useEffect(() => {
@@ -66,17 +76,44 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
     };
   }, [dismiss]);
 
+  function handlePointerDown(event) {
+    if (closingRef.current || event.pointerType === 'mouse') return;
+    if (event.target.closest('a[href], button')) return;
+    swipeRef.current = { id: event.pointerId, startY: event.clientY, startX: event.clientX };
+  }
+
   function handlePointerMove(event) {
-    if (closingRef.current || event.pointerType !== 'mouse') return;
-    const card = dialogRef.current;
-    if (!card) return;
-    const rect = card.getBoundingClientRect();
-    const x = (event.clientX - rect.left) / rect.width - 0.5;
-    const y = (event.clientY - rect.top) / rect.height - 0.5;
-    card.style.setProperty('--intro-rx', `${(-y * 4.5).toFixed(2)}deg`);
-    card.style.setProperty('--intro-ry', `${(x * 5.5).toFixed(2)}deg`);
-    card.style.setProperty('--intro-sx', `${((x + 0.5) * 100).toFixed(1)}%`);
-    card.style.setProperty('--intro-sy', `${((y + 0.5) * 100).toFixed(1)}%`);
+    if (closingRef.current) return;
+    if (event.pointerType === 'mouse') {
+      const card = dialogRef.current;
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      card.style.setProperty('--intro-rx', `${(-y * 4.5).toFixed(2)}deg`);
+      card.style.setProperty('--intro-ry', `${(x * 5.5).toFixed(2)}deg`);
+      card.style.setProperty('--intro-sx', `${((x + 0.5) * 100).toFixed(1)}%`);
+      card.style.setProperty('--intro-sy', `${((y + 0.5) * 100).toFixed(1)}%`);
+      return;
+    }
+    const s = swipeRef.current;
+    if (!s || s.id !== event.pointerId) return;
+    const dy = event.clientY - s.startY;
+    const dx = event.clientX - s.startX;
+    if (dy < -8 && Math.abs(dy) > Math.abs(dx)) {
+      setSwipeY(Math.max(-140, dy * 0.72));
+    }
+  }
+
+  function handlePointerUp(event) {
+    const s = swipeRef.current;
+    if (!s || s.id !== event.pointerId) return;
+    swipeRef.current = null;
+    if (event.clientY - s.startY < -64) {
+      dismiss();
+    } else {
+      setSwipeY(0);
+    }
   }
 
   function resetTilt() {
@@ -84,6 +121,10 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
     if (!card) return;
     ['--intro-rx', '--intro-ry', '--intro-sx', '--intro-sy'].forEach(p => card.style.removeProperty(p));
   }
+
+  const swipeStyle = !closing && swipeY < 0
+    ? { transform: `translate3d(0, ${swipeY.toFixed(1)}px, 0) scale(${(1 + swipeY * 0.0006).toFixed(3)})`, transition: 'none' }
+    : undefined;
 
   return (
     <div
@@ -95,11 +136,15 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
       <section
         ref={dialogRef}
         className={`intro-card${closing ? ' intro-card--closing' : ''}`}
+        style={swipeStyle}
         role="dialog"
         aria-modal="true"
         aria-labelledby="intro-title"
         aria-describedby="intro-copy intro-timing"
+        onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerUp}
         onPointerLeave={resetTilt}
       >
         <div className="intro-card__timer" aria-hidden="true">
@@ -110,15 +155,39 @@ export default function AvailabilityIntro({ onClose, onBeginClose }) {
           <button ref={closeRef} className={`intro-card__close${closing ? ' intro-card__close--closing' : ''}`} type="button" onClick={dismiss} aria-label="Close introduction and view portfolio"><span>CLOSE</span></button>
         </header>
         <div className="intro-card__body">
-          <p id="intro-timing" className="intro-card__eyebrow eyebrow"><span className="availability__dot availability__dot--pulse" aria-hidden="true" /> AUTO-CLOSES IN 5S</p>
+          {/* Mobile-only compact founder badge (hidden on desktop >= 641px) */}
+          <div className="intro-card__mobile-id" aria-hidden="true">
+            <span className="intro-card__mobile-avatar">
+              <picture>
+                <source srcSet="/Asset/Aniket_latest-sm.webp" type="image/webp" />
+                <img src="/Asset/Aniket_latest.jpg" alt="" width="96" height="96" />
+              </picture>
+              <i />
+            </span>
+            <div className="intro-card__mobile-meta">
+              <strong className="font-display">Founder @ PrimeCodeStudio</strong>
+              <span className="eyebrow">MUMBAI, INDIA · MERN &amp; AI</span>
+            </div>
+          </div>
+
+          <p id="intro-timing" className="intro-card__eyebrow eyebrow"><span className="availability__dot availability__dot--pulse" aria-hidden="true" /> AUTO-CLOSES IN {secondsLeft}S</p>
           <h1 id="intro-title" className="intro-card__title font-display">Open to <em className="font-serif">internships</em><br />{' '}&amp; freelance projects<span className="accent-dot">.</span></h1>
           <p id="intro-copy" className="intro-card__copy">Thank you for visiting my portfolio. If you have an opportunity or a project in mind, I would be glad to connect.</p>
           <dl className="intro-card__details">
             <div><dt>NAME</dt><dd>Aniket Barai</dd></div>
             <div><dt>PHONE</dt><dd><a href="tel:+917304414905">+91 73044 14905</a></dd></div>
-            <div><dt>EMAIL</dt><dd><a href="mailto:aniketbarai678@gmail.com">aniketbarai678@gmail.com</a></dd></div>
+            <div className="intro-card__detail--wide"><dt>EMAIL</dt><dd><a href="mailto:aniketbarai678@gmail.com">aniketbarai678@gmail.com</a></dd></div>
             <div><dt>LINKEDIN</dt><dd><a href="https://www.linkedin.com/in/aniketbarai/" target="_blank" rel="noopener noreferrer" aria-label="Aniket Barai on LinkedIn, opens in a new tab">aniketbarai <span aria-hidden="true">↗</span></a></dd></div>
           </dl>
+
+          {/* Mobile-only thumb-friendly enter button & swipe-up cue (hidden on desktop >= 641px) */}
+          <div className="intro-card__mobile-foot">
+            <button type="button" className="intro-card__enter eyebrow" onClick={dismiss}>
+              <span>ENTER PORTFOLIO</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+            <span className="intro-card__swipe-cue eyebrow" aria-hidden="true">↑ SWIPE UP TO SKIP</span>
+          </div>
         </div>
       </section>
     </div>

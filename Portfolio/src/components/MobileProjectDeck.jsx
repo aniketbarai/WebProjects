@@ -1,18 +1,29 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import ProjectImage from './ProjectImage';
 
-const DRAG_THRESHOLD = 72;
-const FLICK_VELOCITY = 0.36; // px per ms
-const MAX_PREVIEW_SHIFT = 150;
-const EXIT_MS = 310;
+const DRAG_THRESHOLD = 68;
+const FLICK_VELOCITY = 0.34; // px per ms
+const MAX_PREVIEW_SHIFT = 148;
+const EXIT_MS = 320;
+
+// Subtle per-project ambient spotlight palette glowing softly behind the dark deck.
+const DECK_GLOWS = {
+  crafton: 'rgba(255, 77, 0, 0.32)',
+  'wedding-bingo': 'rgba(244, 114, 182, 0.28)',
+  signspace: 'rgba(56, 189, 248, 0.28)',
+  'interview-prepai': 'rgba(167, 139, 250, 0.3)',
+  hackaware: 'rgba(52, 211, 153, 0.26)',
+  ochi: 'rgba(251, 191, 36, 0.28)',
+};
 
 const wrapIndex = (index, total) => ((index % total) + total) % total;
 const clamp = (min, max, value) => Math.max(min, Math.min(max, value));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-// Tactile swipeable/draggable deck of cards for mobile & tablet Selected Work (<1024px).
-// Supports drag left (next), drag right (prev), quick flick velocity, Prev/Next buttons,
-// interactive progress pills, keyboard arrows, and a quick toggle to inspect all projects at once.
+// Tactile 3D swipeable deck of cards for mobile & tablet Selected Work (<1024px).
+// Features dynamic per-project ambient glow, holographic drag sheen, 3D Y/Z tilt,
+// real-time depth stack interpolation, live previous-card peek on right drag,
+// velocity flick physics, Prev/Next buttons, morphing progress dots, and DECK / ALL switch.
 export default function MobileProjectDeck({ projects, onSelect, reduced }) {
   const total = projects.length;
   const [activeIndex, setActiveIndex] = useState(0);
@@ -20,25 +31,16 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
   const [drag, setDrag] = useState({ x: 0, y: 0, active: false });
   const [exiting, setExiting] = useState(null); // { slug, dir, x, y, rot }
   const [nudge, setNudge] = useState(false);
+  const [swipesDone, setSwipesDone] = useState(0);
 
   const stageRef = useRef(null);
-  const chipsRef = useRef(null);
   const gestureRef = useRef(null);
   const didDragRef = useRef(false);
+  const thresholdCrossedRef = useRef(false);
   const exitTimerRef = useRef(null);
   const hasInteractedRef = useRef(false);
 
   useEffect(() => () => clearTimeout(exitTimerRef.current), []);
-
-  // Keep the active quick-jump pill centered horizontally without nudging vertical page scroll.
-  useEffect(() => {
-    if (viewMode !== 'deck') return;
-    const rail = chipsRef.current;
-    const chip = rail?.children?.[activeIndex];
-    if (!rail || !chip) return;
-    const targetLeft = chip.offsetLeft - (rail.clientWidth - chip.offsetWidth) / 2;
-    rail.scrollTo({ left: Math.max(0, targetLeft), behavior: reduced ? 'auto' : 'smooth' });
-  }, [activeIndex, viewMode, reduced]);
 
   // Gentle one-time micro-nudge when the deck first scrolls into view to signal draggability.
   useEffect(() => {
@@ -55,9 +57,9 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
           if (hasInteractedRef.current) return;
           setNudge(true);
           stopTimer = window.setTimeout(() => setNudge(false), 1100);
-        }, 380);
+        }, 340);
       },
-      { threshold: 0.45 },
+      { threshold: 0.42 },
     );
     observer.observe(node);
     return () => {
@@ -66,6 +68,12 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
       clearTimeout(stopTimer);
     };
   }, [reduced, viewMode]);
+
+  const haptic = useCallback((ms) => {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(ms); } catch { /* Ignore unsupported vibration */ }
+    }
+  }, []);
 
   const deal = useCallback(
     (dir, startX = 0, startY = 0) => {
@@ -76,7 +84,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
       clearTimeout(exitTimerRef.current);
 
       if (!reduced && currentSlug) {
-        const startRot = clamp(-18, 18, startX * 0.058);
+        const startRot = clamp(-20, 20, startX * 0.062);
         setExiting({ slug: currentSlug, dir, x: startX, y: startY, rot: startRot });
         exitTimerRef.current = window.setTimeout(() => setExiting(null), EXIT_MS);
       } else {
@@ -85,12 +93,10 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
 
       setDrag({ x: 0, y: 0, active: false });
       setActiveIndex(prev => wrapIndex(prev + (dir < 0 ? 1 : -1), total));
-
-      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-        try { navigator.vibrate(10); } catch { /* Ignore unsupported vibration */ }
-      }
+      setSwipesDone(c => Math.min(c + 1, 5));
+      haptic(12);
     },
-    [activeIndex, projects, reduced, total],
+    [activeIndex, haptic, projects, reduced, total],
   );
 
   const jumpTo = useCallback(
@@ -108,17 +114,19 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
       }
       setDrag({ x: 0, y: 0, active: false });
       setActiveIndex(nextIndex);
+      setSwipesDone(c => Math.min(c + 1, 5));
+      haptic(8);
     },
-    [activeIndex, projects, reduced, total],
+    [activeIndex, haptic, projects, reduced, total],
   );
 
   function onPointerDown(event) {
-    // Allow direct external links & action buttons to handle normal taps without capturing immediately.
     if (event.button && event.button !== 0) return;
     if (event.target.closest('a[href]')) return;
     hasInteractedRef.current = true;
     setNudge(false);
     didDragRef.current = false;
+    thresholdCrossedRef.current = false;
     gestureRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
@@ -139,9 +147,8 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
     const dy = event.clientY - g.startY;
 
     if (!g.locked) {
-      if (Math.hypot(dx, dy) < 7) return;
+      if (Math.hypot(dx, dy) < 6) return;
       if (Math.abs(dy) > Math.abs(dx) * 1.15) {
-        // Vertical intent — yield cleanly to native page scroll.
         g.locked = 'y';
         return;
       }
@@ -155,12 +162,20 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
     const now = performance.now();
     const dt = Math.max(8, now - g.lastTime);
     const instantVx = (event.clientX - g.lastX) / dt;
-    g.velocityX = g.velocityX * 0.45 + instantVx * 0.55;
+    g.velocityX = g.velocityX * 0.42 + instantVx * 0.58;
     g.lastX = event.clientX;
     g.lastTime = now;
 
-    // Subtle vertical resistance while keeping horizontal response 1:1.
-    const dampedY = clamp(-36, 36, dy * 0.28);
+    // Subtle micro-tick vibration right as thumb crosses the commit threshold.
+    const over = Math.abs(dx) >= DRAG_THRESHOLD;
+    if (over && !thresholdCrossedRef.current) {
+      thresholdCrossedRef.current = true;
+      haptic(6);
+    } else if (!over && thresholdCrossedRef.current) {
+      thresholdCrossedRef.current = false;
+    }
+
+    const dampedY = clamp(-34, 34, dy * 0.25);
     setDrag({ x: dx, y: dampedY, active: true });
   }
 
@@ -168,6 +183,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
     const g = gestureRef.current;
     if (!g || g.pointerId !== event.pointerId) return;
     gestureRef.current = null;
+    thresholdCrossedRef.current = false;
 
     try {
       if (g.target?.hasPointerCapture?.(event.pointerId)) {
@@ -178,9 +194,9 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
     if (g.locked !== 'x') return;
 
     const dx = event.clientX - g.startX;
-    const dy = clamp(-36, 36, (event.clientY - g.startY) * 0.28);
+    const dy = clamp(-34, 34, (event.clientY - g.startY) * 0.25);
     const isStrongDistance = Math.abs(dx) >= DRAG_THRESHOLD;
-    const isQuickFlick = Math.abs(g.velocityX) >= FLICK_VELOCITY && Math.abs(dx) >= 28;
+    const isQuickFlick = Math.abs(g.velocityX) >= FLICK_VELOCITY && Math.abs(dx) >= 26;
 
     if (!cancelled && (isStrongDistance || isQuickFlick)) {
       const dir = (isQuickFlick ? g.velocityX : dx) < 0 ? -1 : 1;
@@ -189,7 +205,6 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
       setDrag({ x: 0, y: 0, active: false });
     }
 
-    // Prevent trailing click fired right after a drag release from opening the detail dialog.
     window.setTimeout(() => { didDragRef.current = false; }, 60);
   }
 
@@ -208,8 +223,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
     onSelect(project, trigger);
   }
 
-  // Decide which stack depth cards sit behind the active card.
-  // When dragging right (> 10px), peek the PREVIOUS card underneath so the reveal matches the drop!
+  // Peek the PREVIOUS card underneath when dragging right so the reveal always matches the drop.
   const draggingRight = drag.active && drag.x > 10;
   const visibleCount = Math.min(4, total);
   const stackOrder = [];
@@ -227,24 +241,33 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
   const exitingIdx = exitingProject ? projects.indexOf(exitingProject) : -1;
 
   const progress = clamp(0, 1, Math.abs(drag.x) / MAX_PREVIEW_SHIFT);
-  const nextStampOpacity = drag.active ? clamp(0, 1, (-drag.x - 20) / 68) : 0;
-  const prevStampOpacity = drag.active ? clamp(0, 1, (drag.x - 20) / 68) : 0;
+  const readyCommit = drag.active && Math.abs(drag.x) >= DRAG_THRESHOLD;
+  const nextStampOpacity = drag.active ? clamp(0, 1, (-drag.x - 18) / 56) : 0;
+  const prevStampOpacity = drag.active ? clamp(0, 1, (drag.x - 18) / 56) : 0;
   const activeProject = projects[activeIndex];
+  const glowColor = DECK_GLOWS[activeProject?.slug] || 'rgba(255, 77, 0, 0.28)';
 
-  // Static fan slots (depth 0 = front, depth 1..3 = stacked behind)
+  // Holographic specular highlight moves inversely to card tilt while dragging.
+  const shineX = clamp(10, 90, 50 - drag.x * 0.28);
+  const shineOpacity = drag.active ? clamp(0, 0.55, Math.abs(drag.x) / 140) : 0;
+
+  // Authentic playing-card fan depth slots
   const slotPresets = [
     { x: 0, y: 0, rot: 0, scale: 1, opacity: 1 },
-    { x: 9, y: 13, rot: 2.8, scale: 0.945, opacity: 0.92 },
-    { x: -9, y: 26, rot: -2.6, scale: 0.89, opacity: 0.72 },
-    { x: 5, y: 38, rot: 1.8, scale: 0.835, opacity: 0.42 },
+    { x: 11, y: 14, rot: 3.4, scale: 0.942, opacity: 0.92 },
+    { x: -11, y: 27, rot: -3.2, scale: 0.884, opacity: 0.72 },
+    { x: 6, y: 39, rot: 2.2, scale: 0.828, opacity: 0.42 },
   ];
 
   return (
-    <div className="mdeck content-width">
-      {/* Compact Deck / All Projects mode switcher */}
+    <div className="mdeck content-width" style={{ '--deck-glow': glowColor }}>
+      {/* Soft shifting ambient spotlight behind the card stack */}
+      <div className="mdeck__glow" aria-hidden="true" />
+
+      {/* Top HUD: animated 01 / 06 counter + DECK / ALL segmented switch */}
       <div className="mdeck__bar">
         <div className="mdeck__counter eyebrow" aria-live="polite">
-          <span className="mdeck__counter-now">0{activeIndex + 1}</span>
+          <span key={activeIndex} className="mdeck__counter-now">0{activeIndex + 1}</span>
           <span className="mdeck__counter-sep">/</span>
           <span>0{total}</span>
           <span className="sr-only"> — {activeProject?.name}</span>
@@ -274,17 +297,16 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
 
       {viewMode === 'deck' ? (
         <>
-          {/* Swipeable physical card stack */}
+          {/* Swipeable 3D physical card stack */}
           <div
             ref={stageRef}
             className="mdeck__stage"
             role="region"
             aria-roledescription="carousel"
-            aria-label="Selected work card deck. Swipe left for next project or right for previous."
+            aria-label="Selected work card deck. Drag left for next project or right for previous."
             tabIndex={0}
             onKeyDown={onKeyDown}
           >
-            {/* Render back-to-front so stacking order is deterministic */}
             {[...stackOrder].reverse().map(({ project, index, depth }) => {
               const isTop = depth === 0;
               const fromSlot = slotPresets[depth] || slotPresets[3];
@@ -292,11 +314,15 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
 
               let style;
               if (isTop) {
-                const rot = clamp(-18, 18, drag.x * 0.058);
+                const rotZ = clamp(-20, 20, drag.x * 0.062);
+                const rotY = clamp(-9, 9, drag.x * 0.042);
+                const liftScale = drag.active ? (readyCommit ? 1.018 : 1.008) : 1;
                 style = {
                   zIndex: 10,
-                  transform: `translate3d(${drag.x.toFixed(1)}px, ${drag.y.toFixed(1)}px, 0) rotate(${rot.toFixed(2)}deg) scale(1)`,
+                  transform: `translate3d(${drag.x.toFixed(1)}px, ${drag.y.toFixed(1)}px, 0) rotateY(${rotY.toFixed(2)}deg) rotate(${rotZ.toFixed(2)}deg) scale(${liftScale})`,
                   opacity: 1,
+                  '--shine-x': `${shineX.toFixed(1)}%`,
+                  '--shine-op': shineOpacity.toFixed(3),
                 };
               } else {
                 const t = drag.active ? progress : 0;
@@ -317,7 +343,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
               return (
                 <article
                   key={project.slug}
-                  className={`mdeck-card${isTop ? ' mdeck-card--top' : ' mdeck-card--under'}${drag.active ? ' is-dragging' : ''}${isTop && nudge ? ' is-nudging' : ''}`}
+                  className={`mdeck-card${isTop ? ' mdeck-card--top' : ' mdeck-card--under'}${drag.active ? ' is-dragging' : ''}${isTop && readyCommit ? ' is-ready' : ''}${isTop && readyCommit && draggingRight ? ' is-ready-prev' : ''}${isTop && nudge ? ' is-nudging' : ''}`}
                   style={style}
                   aria-hidden={!isTop || undefined}
                   onPointerDown={isTop ? onPointerDown : undefined}
@@ -325,19 +351,22 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
                   onPointerUp={isTop ? e => finishGesture(e, false) : undefined}
                   onPointerCancel={isTop ? e => finishGesture(e, true) : undefined}
                 >
-                  {/* Directional swipe stamps visible while dragging */}
+                  {/* Real-time specular foil sheen overlay during drag */}
+                  {isTop && <span className="mdeck-card__sheen" aria-hidden="true" />}
+
+                  {/* Directional swipe stamps */}
                   {isTop && (
                     <>
                       <span
-                        className="mdeck-stamp mdeck-stamp--next eyebrow"
-                        style={{ opacity: nextStampOpacity, transform: `rotate(-8deg) scale(${(0.86 + nextStampOpacity * 0.14).toFixed(2)})` }}
+                        className={`mdeck-stamp mdeck-stamp--next eyebrow${readyCommit && !draggingRight ? ' is-armed' : ''}`}
+                        style={{ opacity: nextStampOpacity, transform: `rotate(-8deg) scale(${(0.84 + nextStampOpacity * 0.16 + (readyCommit && !draggingRight ? 0.06 : 0)).toFixed(2)})` }}
                         aria-hidden="true"
                       >
                         NEXT →
                       </span>
                       <span
-                        className="mdeck-stamp mdeck-stamp--prev eyebrow"
-                        style={{ opacity: prevStampOpacity, transform: `rotate(8deg) scale(${(0.86 + prevStampOpacity * 0.14).toFixed(2)})` }}
+                        className={`mdeck-stamp mdeck-stamp--prev eyebrow${readyCommit && draggingRight ? ' is-armed' : ''}`}
+                        style={{ opacity: prevStampOpacity, transform: `rotate(8deg) scale(${(0.84 + prevStampOpacity * 0.16 + (readyCommit && draggingRight ? 0.06 : 0)).toFixed(2)})` }}
                         aria-hidden="true"
                       >
                         ← PREV
@@ -362,8 +391,9 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
                     onClick={e => isTop && openCard(project, e.currentTarget)}
                   >
                     <ProjectImage project={project} eager={depth <= 1} />
+                    <span className="mdeck-card__vignette" aria-hidden="true" />
                     <span className="mdeck-card__tap eyebrow" aria-hidden="true">
-                      TAP TO INSPECT ↗
+                      CASE STUDY ↗
                     </span>
                   </button>
 
@@ -412,7 +442,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
               );
             })}
 
-            {/* Exiting top card flying gracefully left or right from its exact release coordinates */}
+            {/* Exiting top card flying smoothly off-screen from its exact release coordinates */}
             {exitingProject && (
               <article
                 key={`exit-${exitingProject.slug}-${exiting.dir}`}
@@ -468,7 +498,7 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
             )}
           </div>
 
-          {/* Thumb-friendly Prev / Interactive Dots / Next controls */}
+          {/* Clean Prev / Morphing Pill Dots / Next controls (no bottom project-name capsules) */}
           <div className="mdeck__controls">
             <button
               type="button"
@@ -506,26 +536,12 @@ export default function MobileProjectDeck({ projects, onSelect, reduced }) {
             </button>
           </div>
 
-          {/* Swipe hint + horizontally scrollable quick-jump project pills */}
-          <p className="mdeck__hint eyebrow" aria-hidden="true">
+          <p className={`mdeck__hint eyebrow${swipesDone >= 2 ? ' is-faded' : ''}`} aria-hidden="true">
             <span>←</span> DRAG CARD LEFT OR RIGHT <span>→</span>
           </p>
-
-          <div ref={chipsRef} className="mdeck__chips" role="navigation" aria-label="Quick select project">
-            {projects.map((project, idx) => (
-              <button
-                key={project.slug}
-                type="button"
-                className={`mdeck__chip eyebrow${idx === activeIndex ? ' is-active' : ''}`}
-                onClick={() => jumpTo(idx)}
-              >
-                <span>0{idx + 1}</span> {project.name}
-              </button>
-            ))}
-          </div>
         </>
       ) : (
-        /* Clean compact ALL projects grid/list view when toggled */
+        /* Clean compact ALL projects list/grid view */
         <ol className="mdeck-all">
           {projects.map((project, idx) => (
             <li key={project.slug} className="mdeck-all__item">

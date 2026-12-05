@@ -243,7 +243,7 @@ function PortfolioSite({ introOpen }) {
         {/* 00 / HERO */}
         <section id="hero" className="hero" aria-labelledby="hero-title">
           <div className="hero__top content-width eyebrow">
-            <span>00 / AN INTRODUCTION</span>
+            <span>{flags.compact ? '00 / INTRO' : '00 / AN INTRODUCTION'}</span>
             <a
               href="#contact"
               onClick={event => navigate(event, 'contact')}
@@ -252,7 +252,7 @@ function PortfolioSite({ introOpen }) {
               data-magnetic
             >
               <span className="availability__dot availability__dot--pulse" aria-hidden="true" />
-              <em className="font-serif">Open for internships &amp; freelance</em>
+              <em className="font-serif">{flags.compact ? 'Available for work' : 'Open for internships & freelance'}</em>
               <span className="hero-status-pill__arrow" aria-hidden="true">↗</span>
             </a>
           </div>
@@ -276,8 +276,8 @@ function PortfolioSite({ introOpen }) {
                   <a href="#projects" onClick={event => navigate(event, 'projects')} className="button button--primary button--roll" data-magnetic data-cursor="GO">
                     <RollingLabel arrow="↗">VIEW WORK</RollingLabel>
                   </a>
-                  <a href="/Asset/Aniket_Barai_CV.pdf" download className="button button--text button--roll" data-magnetic data-cursor="GET">
-                    <RollingLabel arrow="↘">DOWNLOAD RESUME</RollingLabel>
+                  <a href="/Asset/Aniket_Barai_CV.pdf" download aria-label="Download Aniket Barai resume PDF" className="button button--text button--roll" data-magnetic data-cursor="GET">
+                    <RollingLabel arrow="↘">{flags.compact ? 'RESUME' : 'DOWNLOAD RESUME'}</RollingLabel>
                   </a>
                 </div>
               </div>
@@ -290,8 +290,17 @@ function PortfolioSite({ introOpen }) {
                   <source srcSet="/Asset/Aniket_latest.webp" type="image/webp" />
                   <img src="/Asset/Aniket_latest.jpg" alt="Aniket Barai holding an award outdoors" width="1592" height="1592" fetchPriority="high" />
                 </picture>
+                <span className="hero__portrait-live" aria-hidden="true" />
               </div>
-              <figcaption className="eyebrow"><span>FIG. 01 — THE PERSON BEHIND THE PIXELS</span><span>19° 04′ N / 72° 53′ E</span></figcaption>
+              <figcaption className="eyebrow">
+                <span className="hero__caption-desktop">FIG. 01 — THE PERSON BEHIND THE PIXELS</span>
+                <span className="hero__caption-desktop">19° 04′ N / 72° 53′ E</span>
+                <span className="hero__caption-mobile">
+                  <strong className="font-display">Aniket Barai<em className="accent-dot">.</em></strong>
+                  <small className="hero__caption-role">Founder @ PrimeCodeStudio</small>
+                  <span className="hero__caption-loc">MUMBAI, IN · 19°04′N</span>
+                </span>
+              </figcaption>
             </figure>
           </div>
           <div className="hero__foot content-width eyebrow">

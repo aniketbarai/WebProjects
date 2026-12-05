@@ -42,8 +42,8 @@ function DockIcon({ id }) {
   }
 }
 
-// Thumb-friendly frosted floating navigation dock shown only on mobile viewports (<= 800px)
-// once the visitor begins scrolling down the page.
+// Dynamic Island-inspired frosted floating navigation dock with a sliding spring active pill.
+// Mounted only on mobile viewports (<= 800px) once the visitor scrolls past the hero fold.
 export default function MobileDock({ active, scrollTo, onOpenContact, hidden }) {
   const [visible, setVisible] = useState(false);
 
@@ -51,7 +51,7 @@ export default function MobileDock({ active, scrollTo, onOpenContact, hidden }) 
     let raf = 0;
     const check = () => {
       raf = 0;
-      setVisible(window.scrollY > 220);
+      setVisible(window.scrollY > 200);
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(check);
@@ -64,6 +64,11 @@ export default function MobileDock({ active, scrollTo, onOpenContact, hidden }) 
     };
   }, []);
 
+  const activeIdx = DOCK_ITEMS.findIndex(item =>
+    active === item.id ||
+    (item.id === 'skills' && active === 'roadmap') ||
+    (item.id === 'about' && active === 'experience'),
+  );
   const isShown = visible && !hidden;
 
   return (
@@ -72,28 +77,34 @@ export default function MobileDock({ active, scrollTo, onOpenContact, hidden }) 
       aria-label="Quick mobile navigation"
       aria-hidden={!isShown || undefined}
     >
-      {DOCK_ITEMS.map(item => {
-        const isCurrent =
-          active === item.id ||
-          (item.id === 'skills' && active === 'roadmap') ||
-          (item.id === 'about' && active === 'experience');
-        return (
-          <a
-            key={item.id}
-            href={`#${item.id}`}
-            tabIndex={isShown ? 0 : -1}
-            className={`mobile-dock__item${isCurrent ? ' is-active' : ''}`}
-            aria-current={active === item.id ? 'location' : undefined}
-            onClick={event => {
-              event.preventDefault();
-              scrollTo(item.id);
-            }}
-          >
-            <DockIcon id={item.id} />
-            <span>{item.label}</span>
-          </a>
-        );
-      })}
+      <div className="mobile-dock__track">
+        {activeIdx >= 0 && (
+          <span
+            className="mobile-dock__indicator"
+            style={{ transform: `translate3d(${activeIdx * 100}%, 0, 0)` }}
+            aria-hidden="true"
+          />
+        )}
+        {DOCK_ITEMS.map((item, idx) => {
+          const isCurrent = idx === activeIdx;
+          return (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              tabIndex={isShown ? 0 : -1}
+              className={`mobile-dock__item${isCurrent ? ' is-active' : ''}`}
+              aria-current={active === item.id ? 'location' : undefined}
+              onClick={event => {
+                event.preventDefault();
+                scrollTo(item.id);
+              }}
+            >
+              <DockIcon id={item.id} />
+              <span>{item.label}</span>
+            </a>
+          );
+        })}
+      </div>
       <button
         type="button"
         tabIndex={isShown ? 0 : -1}
