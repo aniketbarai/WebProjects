@@ -1,0 +1,823 @@
+/* ==========================================================================
+   EXTRAS: Navbar Instagram Button, Organized About Hub, Mini Puzzle Arcade,
+   and Achievement Display Refinements (light + dark + responsive).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Colorful Instagram Logo beside Theme Mode Toggle
+   -------------------------------------------------------------------------- */
+.insta-toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--card) 75%, transparent);
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.22s ease, box-shadow 0.28s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.insta-toggle svg {
+  width: 22px;
+  height: 22px;
+  display: block;
+  border-radius: 6px;
+}
+
+.insta-toggle:hover,
+.insta-toggle:focus-visible {
+  transform: translateY(-1px) scale(1.08);
+  border-color: #d6249f;
+  box-shadow: 0 6px 18px -6px rgba(214, 36, 159, 0.55);
+}
+
+.insta-toggle:active {
+  transform: scale(0.92);
+}
+
+@media (max-width: 800px) {
+  .insta-toggle {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+  }
+
+  .nav-actions {
+    gap: 8px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   2. Achievement Number Fit (keeps "15+" crisp on one line)
+   -------------------------------------------------------------------------- */
+.achievement strong {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  min-width: clamp(92px, 10.5vw, 152px);
+}
+
+@media (max-width: 640px) {
+  .achievement {
+    gap: 18px !important;
+  }
+
+  .achievement strong {
+    min-width: 78px !important;
+    font-size: clamp(3.3rem, 12vw, 4.4rem) !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Organized About Hub (unifies Story & Connect, Domains, Principles)
+   -------------------------------------------------------------------------- */
+.about-hub {
+  margin-top: clamp(44px, 5vw, 72px);
+  padding-top: clamp(28px, 3.2vw, 42px);
+  border-top: 1px solid var(--line);
+}
+
+.about-hub__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 20px;
+  margin-bottom: clamp(22px, 2.8vw, 34px);
+}
+
+.about-hub__kicker {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+
+.about-hub__tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 85%, var(--paper));
+  border: 1px solid var(--line);
+  max-width: 100%;
+}
+
+.about-hub__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease, transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.about-hub__tab:hover {
+  color: var(--ink);
+}
+
+.about-hub__tab:active {
+  transform: scale(0.96);
+}
+
+.about-hub__tab-num {
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.about-hub__tab-count {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.55rem;
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+  color: inherit;
+}
+
+.about-hub__tab.is-active {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.35);
+}
+
+.about-hub__tab.is-active .about-hub__tab-num {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.about-hub__tab.is-active .about-hub__tab-count {
+  background: color-mix(in srgb, var(--paper) 16%, transparent);
+}
+
+@keyframes about-hub-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.about-hub__panel {
+  animation: about-hub-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Remove excess outer vertical spacing of child blocks when neatly organized inside AboutHub */
+.about-hub .spotlight-layout,
+.about-hub .domains-block {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+
+.about-hub .domains-grid {
+  margin-top: clamp(20px, 2.5vw, 32px) !important;
+}
+
+.principles-head--embedded {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+  margin-bottom: clamp(22px, 2.6vw, 32px);
+}
+
+.principles-embedded__title {
+  font-size: clamp(1.9rem, 3.4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  margin: 0;
+}
+
+.principles-embedded__title em {
+  color: var(--accent-text);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.principles-head--embedded p {
+  max-width: 44ch;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .about-hub__bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .about-hub__tabs {
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .about-hub__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .about-hub__tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 13px;
+    font-size: 0.6rem;
+    min-height: 36px;
+  }
+
+  .principles-head--embedded {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   4. Interactive Mini Puzzle Arcade (replaces "How I ship a product" card)
+   -------------------------------------------------------------------------- */
+.arcade {
+  position: relative;
+  overflow: hidden;
+  margin-top: clamp(56px, 7vw, 110px);
+  padding: clamp(22px, 3vw, 40px);
+  border-radius: 24px;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 68% 48% at 100% 0%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 64%),
+    radial-gradient(ellipse 55% 45% at 0% 100%, color-mix(in srgb, var(--accent) 6%, transparent), transparent 65%),
+    var(--card);
+  box-shadow: 0 22px 50px -30px rgba(0, 0, 0, 0.25);
+}
+
+.arcade__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px 28px;
+  padding-bottom: clamp(18px, 2.2vw, 26px);
+  border-bottom: 1px solid var(--line);
+}
+
+.arcade__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--accent-text);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+}
+
+.arcade__eyebrow i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.arcade__title {
+  margin: 8px 0 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.arcade__title em {
+  color: var(--accent-text);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.arcade__blurb {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+  max-width: 48ch;
+}
+
+.arcade__tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.arcade__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.61rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.22s ease, color 0.22s ease, transform 0.14s ease, box-shadow 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arcade__tab span {
+  opacity: 0.55;
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade__tab:hover {
+  color: var(--ink);
+}
+
+.arcade__tab:active {
+  transform: scale(0.95);
+}
+
+.arcade__tab.is-active {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 6px 16px -6px rgba(255, 77, 0, 0.55);
+}
+
+.arcade__tab.is-active span {
+  opacity: 0.9;
+}
+
+.arcade__body {
+  padding-top: clamp(20px, 2.6vw, 30px);
+}
+
+.arcade-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+
+.arcade-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  width: 100%;
+  max-width: 520px;
+}
+
+.arcade-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.arcade-stat strong {
+  font-family: 'Space Grotesk Variable', 'Space Grotesk', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+}
+
+.arcade-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--accent-text);
+  font-size: 0.57rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.arcade-reset {
+  min-height: 33px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease, transform 0.14s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.arcade-reset:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.arcade-reset:active {
+  transform: scale(0.94);
+}
+
+.arcade-reset.is-on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--paper));
+  color: var(--accent-text);
+}
+
+.arcade-reset--accent {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+
+.arcade-reset--accent:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.arcade-tip {
+  margin: 0;
+  text-align: center;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.arcade-tip.is-good {
+  color: #16a34a;
+  font-weight: 700;
+}
+
+.arcade-tip.is-bad {
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
+.arcade-win {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+  padding: 12px 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, #16a34a 12%, var(--paper));
+  border: 1px solid color-mix(in srgb, #16a34a 45%, transparent);
+  animation: about-hub-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.arcade-win__stars {
+  color: var(--accent);
+  font-size: 1rem;
+  letter-spacing: 0.12em;
+}
+
+.arcade-win p {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ink);
+}
+
+.arcade-win__btn {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  cursor: pointer;
+}
+
+/* Game 1: Memory Match 4x4 3D flip cards */
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(8px, 1.3vw, 12px);
+  width: 100%;
+  max-width: 420px;
+}
+
+.mem-card {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  perspective: 720px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mem-card__inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mem-card.is-flipped .mem-card__inner {
+  transform: rotateY(180deg);
+}
+
+.mem-card__face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 15px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border: 1px solid var(--line);
+}
+
+.mem-card__back {
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ink) 92%, #2a2824), var(--ink));
+  border-color: color-mix(in srgb, var(--ink) 30%, transparent);
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.42);
+  transition: border-color 0.2s ease, transform 0.16s ease;
+}
+
+.mem-card:hover:not(.is-flipped) .mem-card__back {
+  border-color: var(--accent);
+}
+
+.mem-card:active:not(.is-flipped) .mem-card__back {
+  transform: scale(0.95);
+}
+
+.mem-card__dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--paper) 28%, transparent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--paper) 8%, transparent);
+}
+
+.mem-card__front {
+  transform: rotateY(180deg);
+  background: var(--paper);
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--card-tint, var(--accent)) 55%, var(--line));
+  box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.28);
+}
+
+.mem-card__front strong {
+  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--card-tint, var(--accent));
+}
+
+.mem-card__front small {
+  font-size: 0.52rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+.mem-card.is-matched .mem-card__front {
+  background: color-mix(in srgb, var(--card-tint, #16a34a) 13%, var(--paper));
+  border-color: var(--card-tint, #16a34a);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--card-tint, #16a34a) 35%, transparent);
+}
+
+@keyframes mem-shake {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25%      { transform: rotateY(180deg) translateX(-4px); }
+  75%      { transform: rotateY(180deg) translateX(4px); }
+}
+
+.mem-card.is-wrong .mem-card__inner {
+  animation: mem-shake 0.32s ease;
+}
+
+/* Game 2: 8-Puzzle Slide 3x3 */
+.slide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 320px;
+  padding: 10px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  border: 1px solid var(--line);
+  outline: none;
+}
+
+.slide-grid:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.slide-slot {
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1.5px dashed color-mix(in srgb, var(--ink) 16%, transparent);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+
+.slide-tile {
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+  font-size: clamp(1.55rem, 4vw, 2.05rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  display: grid;
+  place-items: center;
+  cursor: default;
+  box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.25);
+  transition: transform 0.16s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slide-tile.is-movable {
+  cursor: pointer;
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--line));
+}
+
+.slide-tile.is-movable:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  box-shadow: 0 12px 22px -12px rgba(255, 77, 0, 0.32);
+}
+
+.slide-tile.is-movable:active {
+  transform: scale(0.94);
+}
+
+.slide-tile.is-correct {
+  background: color-mix(in srgb, #16a34a 9%, var(--card));
+}
+
+.slide-tile__dot {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+}
+
+/* Game 3: Pattern Lock 3x3 sequence matrix */
+.pat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  max-width: 316px;
+  padding: 12px;
+  border-radius: 22px;
+  background: #141412;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+.pat-pad {
+  aspect-ratio: 1;
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: linear-gradient(155deg, #252420, #1b1a17);
+  color: rgba(245, 242, 235, 0.4);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.18s ease, color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pat-pad:disabled {
+  cursor: default;
+}
+
+.pat-pad:not(:disabled):active {
+  transform: scale(0.92);
+}
+
+.pat-pad.is-lit {
+  background: linear-gradient(135deg, #ff6a26, #ff4500);
+  border-color: #ffd0b8;
+  color: #fff;
+  transform: scale(0.96);
+  box-shadow:
+    0 0 26px rgba(255, 77, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.pat-pad.is-error {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  border-color: #fecaca;
+  color: #fff;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65);
+}
+
+/* Mobile spacing polish for Puzzle Arcade */
+@media (max-width: 640px) {
+  .arcade {
+    padding: 18px 14px 20px;
+    border-radius: 22px;
+    margin-top: 38px;
+  }
+
+  .arcade__tabs {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .arcade__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .arcade__tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding: 0 11px;
+    font-size: 0.56rem;
+    min-height: 34px;
+  }
+
+  .mem-grid {
+    gap: 8px;
+  }
+
+  .mem-card__face {
+    border-radius: 12px;
+  }
+}
+
+:root[data-theme='dark'] .mem-card__back {
+  background: linear-gradient(155deg, #272521, #191815);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='dark'] .mem-card__dot {
+  background: rgba(245, 242, 235, 0.28);
+  box-shadow: 0 0 0 4px rgba(245, 242, 235, 0.08);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor .insta-toggle,
+  body.has-custom-cursor .about-hub__tab,
+  body.has-custom-cursor .arcade__tab,
+  body.has-custom-cursor .arcade-reset,
+  body.has-custom-cursor .arcade-win__btn,
+  body.has-custom-cursor .mem-card,
+  body.has-custom-cursor .slide-tile,
+  body.has-custom-cursor .pat-pad {
+    cursor: none;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .about-hub__panel,
+  .arcade-win,
+  .mem-card.is-wrong .mem-card__inner {
+    animation: none !important;
+  }
+
+  .mem-card__inner,
+  .insta-toggle {
+    transition: none !important;
+  }
+}

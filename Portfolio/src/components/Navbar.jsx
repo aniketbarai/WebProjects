@@ -35,6 +35,31 @@ export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen,
             ))}
           </nav>
           <div className="nav-actions">
+            <a
+              href="https://www.instagram.com/anikett.barai"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="insta-toggle"
+              aria-label="Aniket Barai on Instagram (@anikett.barai), opens in a new tab"
+              title="@anikett.barai"
+              data-cursor="INSTA"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <defs>
+                  <radialGradient id="ig-nav-grad" cx="30%" cy="107%" r="150%">
+                    <stop offset="0%" stopColor="#fdf497" />
+                    <stop offset="5%" stopColor="#fdf497" />
+                    <stop offset="45%" stopColor="#fd5949" />
+                    <stop offset="60%" stopColor="#d6249f" />
+                    <stop offset="90%" stopColor="#285aeb" />
+                  </radialGradient>
+                </defs>
+                <rect x="2" y="2" width="20" height="20" rx="6" fill="url(#ig-nav-grad)" />
+                <rect x="6.2" y="6.2" width="11.6" height="11.6" rx="3.4" fill="none" stroke="#fff" strokeWidth="1.75" />
+                <circle cx="12" cy="12" r="2.75" fill="none" stroke="#fff" strokeWidth="1.75" />
+                <circle cx="15.8" cy="8.2" r="0.95" fill="#fff" />
+              </svg>
+            </a>
             <button type="button" className="theme-toggle" onClick={toggleTheme} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'} aria-pressed={theme === 'dark'} data-cursor="MODE">
               {theme === 'dark' ? (
                 <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.7"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"/></svg>
@@ -51,7 +76,7 @@ export default function Navbar({ active, scrollTo, theme, toggleTheme, menuOpen,
       </header>
 
       {menuOpen && (
-        <Suspense fallback={createPortal(<div id="mobile-menu" className="mobile-menu mobile-menu--loading" role="status">OPENING NAVIGATION…</div>, document.body)}>
+        <Suspense fallback={createPortal(<div className="mobile-menu mobile-menu--loading" role="status">LOADING MENU…</div>, document.body)}>
           <MobileMenu links={links} active={active} scrollTo={scrollTo} setMenuOpen={setMenuOpen} reduced={reduced} toggleRef={toggleRef} onOpenContact={onOpenContact} />
         </Suspense>
       )}

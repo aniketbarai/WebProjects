@@ -14,9 +14,8 @@ import AskAiBar from './components/AskAiBar';
 import ShowcaseMarquee from './components/ShowcaseMarquee';
 import Odometer from './components/Odometer';
 import RollingLabel from './components/RollingButton';
-import DomainsGrid from './components/DomainsGrid';
-import FounderSpotlight from './components/FounderSpotlight';
-import PrinciplesBento from './components/PrinciplesBento';
+import AboutHub from './components/AboutHub';
+import PuzzleArcade from './components/PuzzleArcade';
 import RoadmapSection from './components/RoadmapSection';
 import BenefitsGrid from './components/BenefitsGrid';
 import FaqSection from './components/FaqSection';
@@ -31,14 +30,6 @@ const skillGroups = [
   { number: '01', title: 'Frontend', skills: ['JavaScript', 'React', 'Next.js', 'Tailwind CSS'] },
   { number: '02', title: 'Backend & data', skills: ['Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'REST APIs'] },
   { number: '03', title: 'Languages & exploration', skills: ['Java', 'Python', 'OpenCV', 'MediaPipe', 'AI tools'] },
-];
-const workflow = [
-  ['01', 'React', 'Interface'],
-  ['02', 'REST API', 'Connection'],
-  ['03', 'Express + JWT', 'Logic & access'],
-  ['04', 'MongoDB', 'Data'],
-  ['05', 'Cloudinary / ImageKit', 'Media'],
-  ['06', 'Vercel / Render', 'Deployment'],
 ];
 
 function MaskLine({ children, hero = false }) {
@@ -387,16 +378,10 @@ function PortfolioSite({ introOpen }) {
                   </div>
                 </div>
 
-                {/* "Hello there" interactive domain/sector pills */}
-                <DomainsGrid />
-
-                {/* Editorial hashtag pillars + Founder quick-connect card */}
-                <FounderSpotlight scrollTo={scrollTo} onOpenContact={openContact} />
+                {/* Unified tabbed About hub: Story & Connect, Build Domains, Engineering Principles */}
+                <AboutHub scrollTo={scrollTo} onOpenContact={openContact} />
               </div>
             </section>
-
-            {/* 02B / KINETIC MISSION & PRINCIPLES BENTO */}
-            <PrinciplesBento />
 
             {/* 03 / SKILLS */}
             <section id="skills" className="skills-section section-space" aria-labelledby="skills-title">
@@ -422,22 +407,7 @@ function PortfolioSite({ introOpen }) {
                     </div>
                   ))}
                 </div>
-                <div className="workflow" data-reveal>
-                  <div className="workflow__heading">
-                    <span className="eyebrow">HOW I SHIP A PRODUCT</span>
-                    <p>From first screen to production.</p>
-                  </div>
-                  <div className="workflow__signal" aria-hidden="true"><span /></div>
-                  <ol>
-                    {workflow.map(([number, name, role], idx) => (
-                      <li key={number} style={{ '--step-i': idx }}>
-                        <span className="eyebrow">{number}</span>
-                        <strong>{name}</strong>
-                        <small>{role}</small>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
+                <PuzzleArcade />
               </div>
             </section>
 
@@ -508,8 +478,20 @@ function PortfolioSite({ introOpen }) {
                   </div>
                   <div data-reveal>
                     <h3 className="eyebrow education-grid__label">NOTABLE MOMENTS / 01—02</h3>
-                    <div className="achievement achievement--interactive"><strong className="font-serif">1<sup>st</sup></strong><p>Technical quiz winner<br /><span>Among 20 teams</span></p></div>
-                    <div className="achievement achievement--interactive"><strong className="font-serif">#9</strong><p>GeeksforGeeks campus rank<br /><span>Out of 172 users</span></p></div>
+                    <div className="achievement achievement--interactive">
+                      <strong className="font-serif">1<sup>st</sup></strong>
+                      <p>
+                        Technical quiz winner<br />
+                        <span>Government Polytechnic Thane · 2026 · Among 20 teams</span>
+                      </p>
+                    </div>
+                    <div className="achievement achievement--interactive">
+                      <strong className="font-serif">15<sup>+</sup></strong>
+                      <p>
+                        Participated in 15+ Tech Events<br />
+                        <span>2024 — Present</span>
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -564,6 +546,7 @@ function PortfolioSite({ introOpen }) {
                   </div>
                   <div>
                     <span className="eyebrow">FIND ME ELSEWHERE</span>
+                    <a href="https://www.instagram.com/anikett.barai" target="_blank" rel="noopener noreferrer">INSTAGRAM ↗</a>
                     <a href="https://www.linkedin.com/in/aniketbarai/" target="_blank" rel="noopener noreferrer">LINKEDIN ↗</a>
                     <a href="https://github.com/aniketbarai" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
                     <a href="https://codolio.com/profile/aniketbarai" target="_blank" rel="noopener noreferrer">CODOLIO ↗</a>

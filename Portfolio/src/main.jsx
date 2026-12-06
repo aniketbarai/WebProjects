@@ -11,6 +11,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import './index.css';
 import './animations.css';
 import './mobile.css';
+import './extras.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>,
