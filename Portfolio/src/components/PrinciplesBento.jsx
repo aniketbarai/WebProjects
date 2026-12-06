@@ -148,46 +148,61 @@ function renderVisual(id) {
 }
 
 // 6 animated mission/engineering-principles bento cards directly echoing zeeshanali.org's kinetic card suite.
-export default function PrinciplesBento() {
-  return (
-    <section id="principles" className="principles-section section-space" aria-labelledby="principles-title">
-      <div className="content-width section-content">
+export default function PrinciplesBento({ embedded = false }) {
+  const inner = (
+    <>
+      {!embedded && (
         <div className="section-top eyebrow" data-reveal>
           <span>02B / OUR MISSION &amp; CRAFT</span>
           <span>HOW EVERY PRODUCT IS SHAPED</span>
         </div>
+      )}
 
-        <div className="principles-head">
+      <div className={`principles-head${embedded ? ' principles-head--embedded' : ''}`}>
+        {embedded ? (
+          <h3 id="principles-title" className="principles-embedded__title font-display">
+            Engineering with <em className="font-serif">intention.</em>
+          </h3>
+        ) : (
           <h2 id="principles-title" className="section-title font-display" data-reveal-lines>
             <span className="mask-line"><span className="line-inner">Engineering with</span>{' '}</span>
             <span className="mask-line"><span className="line-inner"><em className="font-serif">intention.</em></span>{' '}</span>
           </h2>
-          <p data-reveal>
-            Every idea starts as a real-world bottleneck. The goal is simple: turn it into fast,
-            clean, accessible software people genuinely enjoy using.
-          </p>
-        </div>
-
-        <div className="principles-grid" data-stagger-group>
-          {principleCards.map(card => (
-            <article
-              key={card.id}
-              className={`bento-card${card.span === 'wide' ? ' bento-card--wide' : ''}`}
-              data-stagger-item
-            >
-              <div className="bento-card__top eyebrow">
-                <span>{card.tag}</span>
-                <span className="bento-card__dot" aria-hidden="true" />
-              </div>
-              {renderVisual(card.id)}
-              <div className="bento-card__foot">
-                <h3 className="font-display">{card.title}</h3>
-                <p>{card.subtitle}</p>
-              </div>
-            </article>
-          ))}
-        </div>
+        )}
+        <p>
+          Every idea starts as a real-world bottleneck. The goal is simple: turn it into fast,
+          clean, accessible software people genuinely enjoy using.
+        </p>
       </div>
+
+      <div className="principles-grid">
+        {principleCards.map(card => (
+          <article
+            key={card.id}
+            className={`bento-card${card.span === 'wide' ? ' bento-card--wide' : ''}`}
+          >
+            <div className="bento-card__top eyebrow">
+              <span>{card.tag}</span>
+              <span className="bento-card__dot" aria-hidden="true" />
+            </div>
+            {renderVisual(card.id)}
+            <div className="bento-card__foot">
+              <h3 className="font-display">{card.title}</h3>
+              <p>{card.subtitle}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </>
+  );
+
+  if (embedded) {
+    return <div className="principles-embedded">{inner}</div>;
+  }
+
+  return (
+    <section id="principles" className="principles-section section-space" aria-labelledby="principles-title">
+      <div className="content-width section-content">{inner}</div>
     </section>
   );
 }
