@@ -26,7 +26,7 @@ import { copyToClipboard } from './utils/clipboard';
 const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
 const ContactModal = lazy(() => import('./components/ContactModal'));
 const CustomCursor = lazy(() => import('./components/CustomCursor'));
-const marqueeItems = ['Java', 'JavaScript', 'Python', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'OpenCV'];
+const marqueeItems = ['Java', 'JavaScript', 'Python', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'WordPress', 'PHP', 'MySQL', 'Postman', 'VS Code'];
 
 
 function MaskLine({ children, hero = false }) {
