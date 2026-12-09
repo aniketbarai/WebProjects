@@ -251,7 +251,7 @@ function PortfolioSite({ introOpen }) {
           onClick={() => setGamingOpen(true)}
           aria-label="Open the mini games playground"
         >
-          <span aria-hidden="true">✳</span> PLAY GAMES <span aria-hidden="true">↗</span>
+          GAMES
         </button>
       )}
       {gamingOpen && <GamingPage onClose={() => setGamingOpen(false)} />}

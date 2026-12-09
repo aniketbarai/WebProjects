@@ -32,21 +32,14 @@ export default function GamingPage({ onClose }) {
   }, []);
 
   return createPortal(
-    <div ref={pageRef} className="gaming-page" role="dialog" aria-modal="true" aria-labelledby="gaming-page-title" data-lenis-prevent>
+    <div ref={pageRef} className="gaming-page" role="dialog" aria-modal="true" aria-label="Mini games" data-lenis-prevent>
       <header className="gaming-page__header">
         <button ref={backRef} type="button" className="gaming-page__back eyebrow" onClick={onClose}>
           <span aria-hidden="true">←</span> Back to portfolio
         </button>
-        <span className="gaming-page__brand font-display">ANIKET BARAI<span>.</span></span>
       </header>
       <main className="gaming-page__content">
-        <div className="gaming-page__intro">
-          <div className="gaming-page__meta eyebrow"><span>THE PLAYGROUND</span><span>JUST FOR FUN / 01—03</span></div>
-          <h1 id="gaming-page-title" className="font-display">A little time <em className="font-serif">to play.</em></h1>
-          <p>Step away for a moment. Pick a game, challenge your brain, and enjoy a little break.</p>
-        </div>
         <PuzzleArcade />
-        <div className="gaming-page__footer eyebrow"><span>THREE LITTLE CHALLENGES</span><span>MADE FOR A QUICK BREAK ✳</span></div>
       </main>
     </div>,
     document.body,

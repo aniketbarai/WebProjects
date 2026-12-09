@@ -146,6 +146,7 @@ function MemoryMatchGame() {
         </button>
       </div>
 
+      <div className="arcade-board">
       <div className="mem-grid" role="grid" aria-label="4 by 4 memory match puzzle">
         {deck.map(card => {
           const isMatched = matched.has(card.id);
@@ -173,6 +174,8 @@ function MemoryMatchGame() {
             </button>
           );
         })}
+      </div>
+
       </div>
 
       {won && (
@@ -293,6 +296,7 @@ function SlidePuzzleGame() {
         </button>
       </div>
 
+      <div className="arcade-board">
       <div
         className="slide-grid"
         role="grid"
@@ -320,6 +324,8 @@ function SlidePuzzleGame() {
             </button>
           );
         })}
+      </div>
+
       </div>
 
       {won ? (
@@ -469,6 +475,7 @@ function PatternLockGame() {
         </button>
       </div>
 
+      <div className="arcade-board">
       <div className={`pat-grid${phase === 'watching' ? ' is-locked' : ''}`} role="group" aria-label="3 by 3 pattern lock pads">
         {Array.from({ length: 9 }, (_, pad) => (
           <button
@@ -482,6 +489,8 @@ function PatternLockGame() {
             <span>0{pad + 1}</span>
           </button>
         ))}
+      </div>
+
       </div>
 
       <p className={`arcade-tip eyebrow${phase === 'clear' ? ' is-good' : phase === 'over' ? ' is-bad' : ''}`} role="status" aria-live="polite">
@@ -499,18 +508,8 @@ export default function PuzzleArcade() {
   const current = GAMES.find(g => g.id === activeGame) || GAMES[0];
 
   return (
-    <section className="arcade" aria-labelledby="arcade-title">
+    <section className="arcade" aria-label="Mini games">
       <div className="arcade__head">
-        <div>
-          <span className="eyebrow arcade__eyebrow">
-            <i aria-hidden="true" /> PLAYGROUND · MINI GAMES
-          </span>
-          <h3 id="arcade-title" className="arcade__title font-display">
-            Take a quick <em className="font-serif">brain break.</em>
-          </h3>
-          <p className="arcade__blurb">{current.blurb}</p>
-        </div>
-
         <div className="arcade__tabs" role="group" aria-label="Choose a mini puzzle game">
           {GAMES.map(game => {
             const active = game.id === activeGame;
@@ -527,6 +526,7 @@ export default function PuzzleArcade() {
             );
           })}
         </div>
+        <p className="arcade__blurb">{current.blurb}</p>
       </div>
 
       <div className="arcade__body">
