@@ -15,6 +15,7 @@ import ShowcaseMarquee from './components/ShowcaseMarquee';
 import Odometer from './components/Odometer';
 import RollingLabel from './components/RollingButton';
 import AboutHub from './components/AboutHub';
+import StackGallery from './components/StackGallery';
 import GamingPage from './components/GamingPage';
 import RoadmapSection from './components/RoadmapSection';
 import BenefitsGrid from './components/BenefitsGrid';
@@ -26,11 +27,7 @@ const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
 const ContactModal = lazy(() => import('./components/ContactModal'));
 const CustomCursor = lazy(() => import('./components/CustomCursor'));
 const marqueeItems = ['Java', 'JavaScript', 'Python', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'OpenCV'];
-const skillGroups = [
-  { number: '01', title: 'Frontend', skills: ['JavaScript', 'React', 'Next.js', 'Tailwind CSS'] },
-  { number: '02', title: 'Backend & data', skills: ['Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'REST APIs'] },
-  { number: '03', title: 'Languages & exploration', skills: ['Java', 'Python', 'OpenCV', 'MediaPipe', 'AI tools'] },
-];
+
 
 function MaskLine({ children, hero = false }) {
   // The trailing space keeps adjacent visual lines readable as one sentence in
@@ -418,21 +415,7 @@ function PortfolioSite({ introOpen }) {
                   <h2 id="skills-title" className="section-title font-display" data-reveal-lines><MaskLine>Good ideas need</MaskLine><MaskLine><em className="font-serif">good execution.</em></MaskLine></h2>
                   <p data-reveal>I choose the tools that serve the problem, then build the whole thing.</p>
                 </div>
-                <div className="skills-grid" data-stagger-group>
-                  {skillGroups.map(group => (
-                    <div className="skill-group" key={group.title} data-stagger-item>
-                      <div className="skill-group__heading eyebrow"><span>{group.number}</span><h3>{group.title}</h3></div>
-                      <ul>
-                        {group.skills.map(skill => (
-                          <li key={skill} className="skill-row">
-                            <span className="skill-row__name">{skill}</span>
-                            <span className="skill-row__arrow" aria-hidden="true">↗</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  ))}
-                </div>
+                <StackGallery />
               </div>
             </section>
 
