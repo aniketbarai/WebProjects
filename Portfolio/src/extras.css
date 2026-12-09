@@ -999,3 +999,19 @@
   .stack-card { width: 76px; height: 76px; }
   .stack-card__name { font-size: .54rem; }
 }
+
+.stack-basket__controls { display: flex; align-items: center; gap: 16px; }
+.stack-basket__reset { color: var(--accent-text); font: inherit; font-weight: 700; white-space: nowrap; }
+.stack-basket__reset:hover { text-decoration: underline; }
+.stack-card__art { position: relative; overflow: hidden; }
+.stack-card__art::before {
+  content: '';
+  position: absolute;
+  inset: 5%;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #fff8, transparent 45%, #17171412 85%);
+  transform: rotate(var(--ball-angle, 0rad));
+  pointer-events: none;
+}
+.stack-card__art > * { position: relative; }
+@media (max-width: 600px) { .stack-basket__controls { gap: 8px; } }

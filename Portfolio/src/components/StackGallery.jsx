@@ -40,12 +40,14 @@ export default function StackGallery() {
   useEffect(() => {
     const field = fieldRef.current;
     if (!field || reducedMotion) return undefined;
-    const { Engine, Bodies, Body, Composite, Sleeping } = Matter;
+    const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
     let engine;
     let balls = [];
     let frame = 0;
     let previousTime = 0;
+    let accumulator = 0;
     let inView = false;
+    let hasStarted = false;
     let width = 0;
     let height = 0;
     let radius = 0;
@@ -53,7 +55,10 @@ export default function StackGallery() {
     function draw() {
       balls.forEach((ball, index) => {
         const item = itemRefs.current[index];
-        if (item) item.style.transform = `translate3d(${ball.position.x - radius}px, ${ball.position.y - radius}px, 0)`;
+        if (item) {
+          item.style.transform = `translate3d(${ball.position.x - radius}px, ${ball.position.y - radius}px, 0)`;
+          item.style.setProperty('--ball-angle', `${ball.angle}rad`);
+        }
       });
     }
 
@@ -68,7 +73,7 @@ export default function StackGallery() {
       field.style.setProperty('--ball-size', `${diameter}px`);
       dragRef.current = null;
       if (engine) Engine.clear(engine);
-      engine = Engine.create({ enableSleeping: true });
+      engine = Engine.create({ enableSleeping: true, positionIterations: 8, velocityIterations: 8 });
       engine.gravity.y = 1;
       const wall = 100;
       const boundaries = [
@@ -85,88 +90,126 @@ export default function StackGallery() {
         const x = Math.min(width - radius - 2, Math.max(radius + 2, spacing * (column + 0.5)));
         const y = radius + 4 + row * (diameter + 4);
         return Bodies.circle(x, y, radius, {
-          restitution: 0.38, friction: 0.2, frictionAir: 0.012, sleepThreshold: 90,
+          restitution: 0.55, friction: 0.18, frictionStatic: 0.35, frictionAir: 0.004, sleepThreshold: 100,
         });
       });
       Composite.add(engine.world, [...boundaries, ...balls]);
-      simulationRef.current = { balls, Body, Sleeping, getBounds: () => ({ width, height, radius }) };
+      // A small sideways drift breaks the perfectly aligned grid and lets the
+      // balls tumble into a natural pile instead of falling in rigid columns.
+      balls.forEach((ball, index) => Body.setVelocity(ball, { x: Math.sin(index * 2.4) * 1.1, y: 0 }));
+      simulationRef.current = {
+        balls, Body, Sleeping, Composite, Constraint, world: engine.world,
+        reset: () => {
+          width = 0;
+          height = 0;
+          previousTime = 0;
+          accumulator = 0;
+          build();
+          hasStarted = true;
+          syncAnimation();
+        },
+      };
       field.classList.add('is-physics');
       draw();
     }
 
     function tick(time) {
       frame = 0;
-      if (!inView || document.hidden) { previousTime = 0; return; }
-      const delta = previousTime ? Math.min(time - previousTime, 1000 / 30) : 1000 / 60;
+      if (!inView || !hasStarted || document.hidden) { previousTime = 0; accumulator = 0; return; }
+      // Matter is most stable at a fixed step, even on high-refresh displays.
+      const step = 1000 / 60;
+      accumulator += previousTime ? Math.min(time - previousTime, 50) : step;
       previousTime = time;
-      if (engine) { Engine.update(engine, delta); draw(); }
+      while (accumulator >= step) {
+        Engine.update(engine, step);
+        accumulator -= step;
+      }
+      draw();
       frame = requestAnimationFrame(tick);
     }
     function syncAnimation() {
-      if (inView && !document.hidden && !frame) frame = requestAnimationFrame(tick);
-      else if ((!inView || document.hidden) && frame) {
+      if (inView && hasStarted && !document.hidden && !frame) frame = requestAnimationFrame(tick);
+      else if ((!inView || !hasStarted || document.hidden) && frame) {
         cancelAnimationFrame(frame);
         frame = 0;
         previousTime = 0;
+        accumulator = 0;
       }
     }
 
     build();
-    const resizeObserver = new ResizeObserver(build);
-    resizeObserver.observe(field);
-    const observer = new IntersectionObserver(entries => {
-      inView = entries[0].isIntersecting;
+    const resizeObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(build) : null;
+    resizeObserver?.observe(field);
+    if (!resizeObserver) window.addEventListener('resize', build);
+    const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(entries => {
+      const entry = entries[0];
+      inView = entry.isIntersecting;
+      // Wait until a meaningful part of the basket is on screen before the
+      // first drop, rather than letting it finish while the user scrolls in.
+      const visibleHeight = entry.intersectionRect.height;
+      if (visibleHeight >= Math.min(height * 0.35, window.innerHeight * 0.4)) hasStarted = true;
       syncAnimation();
-    }, { threshold: 0.05 });
-    observer.observe(field);
+    }, { threshold: [0, 0.05, 0.1, 0.2, 0.35, 0.5] }) : null;
+    if (observer) observer.observe(field);
+    else { inView = true; hasStarted = true; syncAnimation(); }
     document.addEventListener('visibilitychange', syncAnimation);
     return () => {
       cancelAnimationFrame(frame);
-      observer.disconnect();
-      resizeObserver.disconnect();
+      observer?.disconnect();
+      resizeObserver?.disconnect();
+      if (!resizeObserver) window.removeEventListener('resize', build);
       document.removeEventListener('visibilitychange', syncAnimation);
       if (engine) Engine.clear(engine);
       simulationRef.current = null;
       dragRef.current = null;
       field.classList.remove('is-physics');
       field.style.removeProperty('--ball-size');
-      itemRefs.current.forEach(item => item?.style.removeProperty('transform'));
+      itemRefs.current.forEach(item => { item?.style.removeProperty('transform'); item?.style.removeProperty('--ball-angle'); });
     };
   }, [reducedMotion]);
+
+  function fieldPoint(event) {
+    const field = fieldRef.current;
+    const rect = field.getBoundingClientRect();
+    return { x: event.clientX - rect.left - field.clientLeft, y: event.clientY - rect.top - field.clientTop };
+  }
 
   function pointerDown(event, index) {
     const sim = simulationRef.current;
     if (!sim || dragRef.current || (event.pointerType === 'mouse' && event.button !== 0)) return;
     const ball = sim.balls[index];
+    const point = fieldPoint(event);
+    const dx = point.x - ball.position.x;
+    const dy = point.y - ball.position.y;
     sim.Sleeping.set(ball, false);
-    sim.Body.setStatic(ball, true);
-    dragRef.current = { index, pointerId: event.pointerId, x: event.clientX, y: event.clientY, vx: 0, vy: 0 };
+    // A spring keeps the ball dynamic while dragging, so it can push and be
+    // pushed by its neighbours instead of teleporting through them.
+    const constraint = sim.Constraint.create({
+      pointA: point,
+      bodyB: ball,
+      pointB: { x: dx, y: dy },
+      stiffness: 0.16,
+      damping: 0.18,
+      length: 0,
+    });
+    sim.Composite.add(sim.world, constraint);
+    dragRef.current = { pointerId: event.pointerId, constraint };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
 
   function pointerMove(event) {
-    const sim = simulationRef.current;
     const drag = dragRef.current;
-    if (!sim || !drag || drag.pointerId !== event.pointerId) return;
-    const bounds = fieldRef.current.getBoundingClientRect();
-    const { width, height, radius } = sim.getBounds();
-    const ball = sim.balls[drag.index];
-    const x = Math.max(radius, Math.min(width - radius, event.clientX - bounds.left));
-    const y = Math.max(radius, Math.min(height - radius, event.clientY - bounds.top));
-    drag.vx = Math.max(-15, Math.min(15, event.clientX - drag.x));
-    drag.vy = Math.max(-15, Math.min(15, event.clientY - drag.y));
-    drag.x = event.clientX;
-    drag.y = event.clientY;
-    sim.Body.setPosition(ball, { x, y });
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    const point = fieldPoint(event);
+    drag.constraint.pointA.x = point.x;
+    drag.constraint.pointA.y = point.y;
   }
 
   function pointerUp(event) {
     const sim = simulationRef.current;
     const drag = dragRef.current;
     if (!sim || !drag || drag.pointerId !== event.pointerId) return;
-    const ball = sim.balls[drag.index];
-    sim.Body.setStatic(ball, false);
-    sim.Body.setVelocity(ball, event.type !== 'pointerup' ? { x: 0, y: 0 } : { x: drag.vx, y: drag.vy });
+    sim.Composite.remove(sim.world, drag.constraint);
     dragRef.current = null;
   }
 
@@ -185,7 +228,7 @@ export default function StackGallery() {
     <div className="stack-basket" data-reveal>
       <div className="stack-basket__heading eyebrow">
         <span>THE TOOLBOX / {skills.length} SKILLS</span>
-        <span>{reducedMotion ? 'MY STACK' : 'DRAG OR USE ARROW KEYS ↗'}</span>
+        {!reducedMotion && <div className="stack-basket__controls"><span>DRAG OR USE ARROW KEYS</span><button type="button" className="stack-basket__reset" onClick={() => simulationRef.current?.reset()}>DROP AGAIN ↻</button></div>}
       </div>
       <ul ref={fieldRef} className="stack-gallery" aria-label="Technology stack">
         {skills.map((skill, index) => (
