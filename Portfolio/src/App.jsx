@@ -235,7 +235,7 @@ function PortfolioSite({ introOpen }) {
   return (
     <>
       <Navbar active={active} scrollTo={scrollTo} theme={theme} toggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')} menuOpen={menuOpen} setMenuOpen={setMenuOpen} reduced={flags.reduced} onOpenContact={openContact} />
-      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen} />
+      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen || active === 'skills'} />
       {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && !contactOpen && !gamingOpen && (
         <Suspense fallback={null}><CustomCursor enabled /></Suspense>
       )}
