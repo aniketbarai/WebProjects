@@ -499,7 +499,7 @@ export default function PuzzleArcade() {
   const current = GAMES.find(g => g.id === activeGame) || GAMES[0];
 
   return (
-    <section className="arcade" aria-labelledby="arcade-title" data-reveal>
+    <section className="arcade" aria-labelledby="arcade-title">
       <div className="arcade__head">
         <div>
           <span className="eyebrow arcade__eyebrow">
@@ -511,15 +511,14 @@ export default function PuzzleArcade() {
           <p className="arcade__blurb">{current.blurb}</p>
         </div>
 
-        <div className="arcade__tabs" role="tablist" aria-label="Choose a mini puzzle game">
+        <div className="arcade__tabs" role="group" aria-label="Choose a mini puzzle game">
           {GAMES.map(game => {
             const active = game.id === activeGame;
             return (
               <button
                 key={game.id}
                 type="button"
-                role="tab"
-                aria-selected={active}
+                aria-pressed={active}
                 className={`arcade__tab eyebrow${active ? ' is-active' : ''}`}
                 onClick={() => setActiveGame(game.id)}
               >

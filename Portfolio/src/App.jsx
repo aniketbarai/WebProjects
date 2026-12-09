@@ -15,7 +15,7 @@ import ShowcaseMarquee from './components/ShowcaseMarquee';
 import Odometer from './components/Odometer';
 import RollingLabel from './components/RollingButton';
 import AboutHub from './components/AboutHub';
-import PuzzleArcade from './components/PuzzleArcade';
+import GamingPage from './components/GamingPage';
 import RoadmapSection from './components/RoadmapSection';
 import BenefitsGrid from './components/BenefitsGrid';
 import FaqSection from './components/FaqSection';
@@ -119,6 +119,8 @@ function PortfolioSite({ introOpen }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [selectedProject, setSelectedProject] = useState(null);
   const [contactOpen, setContactOpen] = useState(false);
+  const [gamingOpen, setGamingOpen] = useState(false);
+  const gamingOpener = useRef(null);
   const [emailCopied, setEmailCopied] = useState(false);
   const [clock, setClock] = useState(getMumbaiClock);
   const copyTimerRef = useRef(null);
@@ -160,10 +162,12 @@ function PortfolioSite({ introOpen }) {
   }, [theme]);
 
   useEffect(() => {
-    const locked = introOpen || menuOpen || Boolean(selectedProject) || contactOpen;
+    const locked = introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen;
     const oldOverflow = document.body.style.overflow;
     const main = document.getElementById('site-main');
     const footer = document.getElementById('site-footer');
+    const surface = document.querySelector('.site-surface');
+    if (surface && gamingOpen) surface.inert = true;
     document.body.style.overflow = locked ? 'hidden' : '';
     if (main) main.inert = locked;
     if (footer) footer.inert = locked;
@@ -173,8 +177,17 @@ function PortfolioSite({ introOpen }) {
       document.body.style.overflow = oldOverflow;
       if (main) main.inert = false;
       if (footer) footer.inert = false;
+      if (surface && gamingOpen) surface.inert = false;
     };
-  }, [introOpen, menuOpen, selectedProject, contactOpen, lenisRef]);
+  }, [introOpen, menuOpen, selectedProject, contactOpen, gamingOpen, lenisRef]);
+
+  useEffect(() => {
+    if (gamingOpen || !gamingOpener.current) return undefined;
+    const opener = gamingOpener.current;
+    gamingOpener.current = null;
+    const frame = requestAnimationFrame(() => opener?.focus({ preventScroll: true }));
+    return () => cancelAnimationFrame(frame);
+  }, [gamingOpen]);
 
   // The opening button becomes inert behind the lazy dialog. Restore focus
   // only after the dialog unmounts and the background has been unlocked.
@@ -225,10 +238,23 @@ function PortfolioSite({ introOpen }) {
   return (
     <>
       <Navbar active={active} scrollTo={scrollTo} theme={theme} toggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')} menuOpen={menuOpen} setMenuOpen={setMenuOpen} reduced={flags.reduced} onOpenContact={openContact} />
-      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen} />
-      {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && !contactOpen && (
+      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen} />
+      {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && !contactOpen && !gamingOpen && (
         <Suspense fallback={null}><CustomCursor enabled /></Suspense>
       )}
+
+      {!introOpen && !menuOpen && !selectedProject && !contactOpen && (
+        <button
+          ref={gamingOpener}
+          type="button"
+          className="gaming-tab eyebrow"
+          onClick={() => setGamingOpen(true)}
+          aria-label="Open the mini games playground"
+        >
+          <span aria-hidden="true">✳</span> PLAY GAMES <span aria-hidden="true">↗</span>
+        </button>
+      )}
+      {gamingOpen && <GamingPage onClose={() => setGamingOpen(false)} />}
 
       <main id="site-main">
         {/* 00 / HERO */}
@@ -407,7 +433,6 @@ function PortfolioSite({ introOpen }) {
                     </div>
                   ))}
                 </div>
-                <PuzzleArcade />
               </div>
             </section>
 

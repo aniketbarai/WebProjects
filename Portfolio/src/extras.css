@@ -821,3 +821,64 @@
     transition: none !important;
   }
 }
+
+/* A dedicated playground, separate from the portfolio's scrolling content. */
+.gaming-tab {
+  position: fixed;
+  z-index: 65;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 13px;
+  border-radius: 12px 0 0 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  writing-mode: vertical-rl;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .16);
+  transition: padding .2s ease, background .2s ease;
+}
+.gaming-tab:hover { padding-right: 19px; background: #d94100; }
+.gaming-tab span:first-child { font-size: 1.1rem; }
+.gaming-page {
+  position: fixed;
+  z-index: 300;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--ink);
+}
+.gaming-page__header {
+  min-height: 76px;
+  padding: 0 clamp(24px, 5vw, 80px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.gaming-page__back { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 700; }
+.gaming-page__back span { font-family: sans-serif; font-size: 1.25rem; transition: transform .2s; }
+.gaming-page__back:hover span { transform: translateX(-4px); }
+.gaming-page__brand { font-weight: 700; font-size: .9rem; letter-spacing: -.05em; }
+.gaming-page__brand span { color: var(--accent); }
+.gaming-page__content { width: min(1100px, calc(100% - 2 * clamp(24px, 5vw, 80px))); margin: 0 auto; padding: clamp(48px, 7vw, 90px) 0 36px; }
+.gaming-page__meta { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); padding-bottom: 18px; border-bottom: 1px solid var(--line); }
+.gaming-page__meta span:first-child { color: var(--accent-text); }
+.gaming-page__intro h1 { margin: 30px 0 16px; font-size: clamp(3.2rem, 7.5vw, 7rem); font-weight: 600; line-height: .98; letter-spacing: -.075em; }
+.gaming-page__intro h1 em { color: var(--accent-text); font-weight: 400; letter-spacing: -.035em; }
+.gaming-page__intro p { max-width: 50ch; color: var(--muted); line-height: 1.6; }
+.gaming-page .arcade { margin-top: clamp(32px, 4vw, 50px); }
+.gaming-page__footer { display: flex; justify-content: space-between; gap: 16px; padding-top: 26px; color: var(--muted); }
+@media (max-width: 640px) {
+  .gaming-tab { padding: 15px 10px; font-size: .6rem; }
+  .gaming-page__header { min-height: 64px; }
+  .gaming-page__meta, .gaming-page__footer { font-size: .56rem; }
+  .gaming-page__intro h1 { margin-top: 25px; }
+  .gaming-page__intro p { font-size: .9rem; }
+  .gaming-page .arcade { margin-top: 28px; }
+}
