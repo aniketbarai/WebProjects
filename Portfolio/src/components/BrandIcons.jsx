@@ -225,14 +225,12 @@ export function TechGlyph({ id }) {
           <path d="M4 9c1-2.6 3.5-3.2 5.6-1.4 1.6 1.3 3.6 1.4 4.8-1M5.6 13.4c1-2.6 3.5-3.2 5.6-1.4 1.6 1.3 3.6 1.4 4.8-1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
-    case 'opencv':
-      return (
-        <svg {...props}>
-          <circle cx="10" cy="5.8" r="2.3" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="6.2" cy="13.2" r="2.3" stroke="currentColor" strokeWidth="1.4" />
-          <circle cx="13.8" cy="13.2" r="2.3" stroke="currentColor" strokeWidth="1.4" />
-        </svg>
-      );
+    case 'wordpress':
+    case 'php':
+    case 'mysql':
+    case 'postman':
+    case 'vscode':
+      return <img src={`${import.meta.env.BASE_URL}stack-icons/${id}.svg`} alt="" aria-hidden="true" />;
     default:
       return (
         <svg {...props}>
