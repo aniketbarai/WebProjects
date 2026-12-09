@@ -958,7 +958,8 @@
 }
 .stack-gallery.is-physics { display: block; height: 480px; padding: 0; }
 .stack-card { width: 98px; height: 98px; }
-.is-physics .stack-card { position: absolute; top: 0; left: 0; width: var(--ball-size); height: var(--ball-size); will-change: transform; }
+.is-physics .stack-card { position: absolute; top: 0; left: 0; width: var(--ball-size); height: var(--ball-size); }
+.is-physics.is-moving .stack-card { will-change: transform; }
 .stack-card--blue { --stack-bg: #dcebf0; }
 .stack-card--yellow { --stack-bg: #f4eac3; }
 .stack-card--stone { --stack-bg: #e6e3dc; }
@@ -1010,7 +1011,6 @@
   inset: 5%;
   border-radius: 50%;
   background: linear-gradient(145deg, #fff8, transparent 45%, #17171412 85%);
-  transform: rotate(var(--ball-angle, 0rad));
   pointer-events: none;
 }
 .stack-card__art > * { position: relative; }
