@@ -1122,7 +1122,6 @@
 
   /* Footer clearance so floating dock never overlaps BACK TO TOP */
   .site-footer {
-    gap: 14px;
     padding-bottom: calc(96px + env(safe-area-inset-bottom)) !important;
   }
 
