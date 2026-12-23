@@ -20,6 +20,8 @@ import GamingPage from './components/GamingPage';
 import RoadmapSection from './components/RoadmapSection';
 import BenefitsGrid from './components/BenefitsGrid';
 import FaqSection from './components/FaqSection';
+import InkRevealText from './components/InkRevealText';
+import InkOverlay from './components/InkOverlay';
 import { TechGlyph } from './components/BrandIcons';
 import { copyToClipboard } from './utils/clipboard';
 
@@ -271,17 +273,17 @@ function PortfolioSite({ introOpen }) {
             </a>
           </div>
           <div className="hero__body content-width">
-            <div className="hero__lead">
+            <div className="hero__lead relative">
               <p className="hero__overline eyebrow">ANIKET BARAI <span aria-hidden="true">/</span> MUMBAI, INDIA</p>
-              <h1 id="hero-title" className="hero__title font-display" tabIndex={-1}>
+              <h1 id="hero-title" data-ink className="hero__title font-display" tabIndex={-1}>
                 <MaskLine hero>Full-stack</MaskLine>
                 <MaskLine hero>developer <em className="font-serif">&amp;</em></MaskLine>
                 <MaskLine hero>founder<span className="accent-dot">.</span></MaskLine>
               </h1>
               <div className="hero__summary">
                 <div className="hero__profile">
-                  <p className="hero__studio"><span className="eyebrow">FOUNDER @</span><strong className="font-display">PrimeCodeStudio<span className="accent-dot">.</span></strong></p>
-                  <dl className="hero__profile-list">
+                  <p className="hero__studio" data-ink><span className="eyebrow">FOUNDER @</span><strong className="font-display">PrimeCodeStudio<span className="accent-dot">.</span></strong></p>
+                  <dl className="hero__profile-list" data-ink>
                     <div><dt>MERN SPECIALIST</dt><dd>React · MongoDB</dd></div>
                     <div><dt>UPSKILLING</dt><dd>AI/ML · DevOps</dd></div>
                   </dl>
@@ -296,6 +298,7 @@ function PortfolioSite({ introOpen }) {
                 </div>
               </div>
               <AskAiBar />
+              <InkOverlay />
             </div>
             <figure className="hero__portrait">
               <div className="hero__portrait-frame">
@@ -575,8 +578,11 @@ function PortfolioSite({ introOpen }) {
 
       {!introOpen && (
         <footer id="site-footer" className="site-footer content-width eyebrow">
-          <span>© {new Date().getFullYear()} ANIKET BARAI · PRIMECODESTUDIO. BUILT WITH INTENTION.</span>
-          <a href="#hero" onClick={event => navigate(event, 'hero')} className="site-footer__top" data-cursor="TOP">BACK TO TOP ↑</a>
+          <InkRevealText text="Aniket Barai" />
+          <div className="site-footer__row">
+            <span>© {new Date().getFullYear()} ANIKET BARAI · PRIMECODESTUDIO. BUILT WITH INTENTION.</span>
+            <a href="#hero" onClick={event => navigate(event, 'hero')} className="site-footer__top" data-cursor="TOP">BACK TO TOP ↑</a>
+          </div>
         </footer>
       )}
       {flags.compact && (

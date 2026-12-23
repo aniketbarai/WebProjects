@@ -8,6 +8,7 @@ import '@fontsource-variable/inter/wght.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource/instrument-serif/latin-400-italic.css';
+import '@fontsource/poppins/latin-800.css';
 import './index.css';
 import './animations.css';
 import './mobile.css';
