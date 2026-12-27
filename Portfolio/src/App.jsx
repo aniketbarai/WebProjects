@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { projects } from './data/projects';
-import { techBadges } from './data/content';
 import { useMediaFlags } from './hooks/useMediaFlags';
 import { useScrollExperience } from './hooks/useScrollExperience';
 import Navbar from './components/Navbar';
@@ -14,21 +13,14 @@ import AskAiBar from './components/AskAiBar';
 import ShowcaseMarquee from './components/ShowcaseMarquee';
 import Odometer from './components/Odometer';
 import RollingLabel from './components/RollingButton';
-import AboutHub from './components/AboutHub';
-import StackGallery from './components/StackGallery';
 import GamingPage from './components/GamingPage';
-import RoadmapSection from './components/RoadmapSection';
-import BenefitsGrid from './components/BenefitsGrid';
-import FaqSection from './components/FaqSection';
 import InkRevealText from './components/InkRevealText';
 import InkOverlay from './components/InkOverlay';
-import { TechGlyph } from './components/BrandIcons';
 import { copyToClipboard } from './utils/clipboard';
 
 const ProjectDetail = lazy(() => import('./components/ProjectDetail'));
 const ContactModal = lazy(() => import('./components/ContactModal'));
 const CustomCursor = lazy(() => import('./components/CustomCursor'));
-const marqueeItems = ['Java', 'JavaScript', 'Python', 'React', 'Next.js', 'Node.js', 'Express', 'MongoDB', 'PostgreSQL', 'Tailwind', 'WordPress', 'PHP', 'MySQL', 'Postman', 'VS Code'];
 
 
 function MaskLine({ children, hero = false }) {
@@ -39,37 +31,6 @@ function MaskLine({ children, hero = false }) {
 
 function SectionTop({ number, label, right }) {
   return <div className="section-top eyebrow" data-reveal><span>{number} / {label}</span><span>{right}</span></div>;
-}
-
-function Marquee() {
-  return (
-    <div className="skills-marquee-stack" aria-hidden="true">
-      <div className="skills-marquee">
-        <div className="marquee-track">
-          {[0, 1].map(copy => (
-            <div className="marquee-set" key={copy}>
-              {marqueeItems.map(item => <span key={item}>{item}<i className="marquee-star">✳</i></span>)}
-            </div>
-          ))}
-        </div>
-      </div>
-      {/* Opposing tech badge logo strip echoing zeeshanali.org's infinite SVG marquee */}
-      <div className="tech-logo-marquee">
-        <div className="tech-logo-track">
-          {[0, 1].map(copy => (
-            <div className="tech-logo-set" key={copy}>
-              {techBadges.map(badge => (
-                <span key={`${copy}-${badge.id}`} className="tech-badge eyebrow">
-                  <TechGlyph id={badge.id} />
-                  <span>{badge.name}</span>
-                </span>
-              ))}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 function getMumbaiClock() {
@@ -237,7 +198,7 @@ function PortfolioSite({ introOpen }) {
   return (
     <>
       <Navbar active={active} scrollTo={scrollTo} theme={theme} toggleTheme={() => setTheme(current => current === 'light' ? 'dark' : 'light')} menuOpen={menuOpen} setMenuOpen={setMenuOpen} reduced={flags.reduced} onOpenContact={openContact} />
-      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen || active === 'skills'} />
+      <SceneLayer reduced={flags.reduced} compact={flags.compact} lowPower={flags.lowPower} active={active} theme={theme} defer={introOpen} obscured={introOpen || menuOpen || Boolean(selectedProject) || contactOpen || gamingOpen} />
       {!introOpen && !flags.reduced && !flags.compact && !flags.lowPower && flags.finePointer && !menuOpen && !selectedProject && !contactOpen && !gamingOpen && (
         <Suspense fallback={null}><CustomCursor enabled /></Suspense>
       )}
@@ -322,7 +283,6 @@ function PortfolioSite({ introOpen }) {
           </div>
           <div className="hero__foot content-width eyebrow">
             <a href="#projects" onClick={event => navigate(event, 'projects')} data-cursor="GO" className="hero__scroll-link">SCROLL TO EXPLORE <span aria-hidden="true">↓</span></a>
-            <a href="#roadmap" onClick={event => navigate(event, 'roadmap')} data-cursor="MAP" className="hero__roadmap-link">VIEW ROADMAP <span aria-hidden="true">↗</span></a>
             <span>DESIGN-MINDED. ENGINEERING-DRIVEN.</span>
           </div>
         </section>
@@ -368,21 +328,24 @@ function PortfolioSite({ introOpen }) {
               )}
             </section>
 
-            {/* 02 / ABOUT */}
+            {/* 02 / ABOUT ME */}
             <section id="about" className="about-section section-space" aria-labelledby="about-title">
               <div className="ghost-word font-display" data-parallax aria-hidden="true">ABOUT</div>
               <div className="content-width section-content">
-                <SectionTop number="02" label="ABOUT" right="MORE THAN A JOB TITLE" />
+                <SectionTop number="02" label="ABOUT ME" right="THE FULL STORY" />
                 <div className="about-grid">
                   <div>
                     <h2 id="about-title" className="section-title font-display" data-reveal-lines>
-                      <MaskLine>Built on</MaskLine><MaskLine><em className="font-serif">curiosity.</em></MaskLine>
+                      <MaskLine>All about</MaskLine><MaskLine>the <em className="font-serif">builder.</em></MaskLine>
                     </h2>
                     <blockquote className="about-quote font-serif" data-reveal>“Engineer who ships,<br /> not just studies<span className="accent-dot">.</span>”</blockquote>
                   </div>
                   <div className="about-copy" data-reveal>
-                    <p>I&apos;m <strong className="about-highlight">Aniket Barai</strong>, a full-stack developer and founder of <strong className="about-highlight">PrimeCodeStudio</strong> in Mumbai. Since February 2026, I&apos;ve taken freelance projects from the first conversation through development, deployment, and handover.</p>
-                    <p>Alongside client work, I&apos;m studying Computer Engineering at <strong className="about-highlight">Government Polytechnic Mumbai</strong> and exploring computer vision with <strong className="about-highlight">OpenCV and MediaPipe</strong>, plus new ways to build with AI tools.</p>
+                    <p>I&apos;m <strong className="about-highlight">Aniket Barai</strong> — a full-stack developer and the founder of <strong className="about-highlight">PrimeCodeStudio</strong>, building production web products from Mumbai, India. Since February 2026, I&apos;ve taken freelance projects all the way from the first conversation through development, deployment, and clean handover. No demo code, no buzzwords — just software that actually works.</p>
+                    <p>I&apos;m currently studying <strong className="about-highlight">Computer Engineering</strong> at <strong className="about-highlight">Government Polytechnic Mumbai</strong>, where I&apos;ve also served as Class Representative across three semesters. My diploma Sem 4 score of <strong className="about-highlight">93.33%</strong> reflects the same discipline I bring to every build: careful planning, honest progress updates, and work that holds up under real users.</p>
+                    <p>Through PrimeCodeStudio I&apos;ve shipped live client platforms — <strong className="about-highlight">CRAFTON</strong>, a full-stack bag e-commerce store managing <strong className="about-highlight">500+ products</strong> with role-based admin dashboards, warranty claims, and order tracking; and <strong className="about-highlight">Wedding Bingo</strong>, a cinematic wedding portfolio with a custom content-management system behind it. Alongside client work, I build experiments like <strong className="about-highlight">SignSpace</strong> (hand-tracking and air-drawing with OpenCV &amp; MediaPipe), <strong className="about-highlight">Interview PrepAI</strong>, <strong className="about-highlight">HackAware</strong>, and the <strong className="about-highlight">Ochi Design</strong> study.</p>
+                    <p>My core stack is <strong className="about-highlight">MERN</strong> — MongoDB, Express, React, Node.js — plus <strong className="about-highlight">Next.js, PostgreSQL, Tailwind CSS</strong>, and <strong className="about-highlight">JWT authentication</strong>. I also write Java and Python, integrate media pipelines with Cloudinary and ImageKit, and I&apos;m actively upskilling in <strong className="about-highlight">AI/ML, computer vision, and DevOps</strong> so every product I ship is faster, smarter, and easier to run in production.</p>
+                    <p>Above all, I care about craft that survives launch: readable code, accessible interfaces, purposeful motion, and support that doesn&apos;t disappear the day the site goes live. If you have a product worth building, I&apos;d love to hear about it.</p>
                     <div className="about-stats about-stats--quad">
                       <div>
                         <Odometer value="02" label="Two client projects delivered" className="about-stat-num" />
@@ -404,31 +367,46 @@ function PortfolioSite({ introOpen }) {
                   </div>
                 </div>
 
-                {/* Unified tabbed About hub: Story & Connect, Build Domains, Engineering Principles */}
-                <AboutHub scrollTo={scrollTo} onOpenContact={openContact} />
-              </div>
-            </section>
+                <dl className="about-facts" data-reveal>
+                  <div>
+                    <dt className="eyebrow">WHO I AM</dt>
+                    <dd>Full-stack developer &amp; founder of PrimeCodeStudio</dd>
+                  </div>
+                  <div>
+                    <dt className="eyebrow">BASED IN</dt>
+                    <dd>Mumbai, India · Open to remote &amp; on-site work</dd>
+                  </div>
+                  <div>
+                    <dt className="eyebrow">AVAILABLE FOR</dt>
+                    <dd>Internships &amp; freelance full-stack projects</dd>
+                  </div>
+                  <div>
+                    <dt className="eyebrow">CORE STACK</dt>
+                    <dd>MERN · Next.js · AI/ML · Computer Vision · DevOps</dd>
+                  </div>
+                </dl>
 
-            {/* 03 / SKILLS */}
-            <section id="skills" className="skills-section section-space" aria-labelledby="skills-title">
-              <Marquee />
-              <div className="content-width section-content">
-                <SectionTop number="03" label="EXPERTISE" right="TOOLS IN SERVICE OF IDEAS" />
-                <div className="skills-section__intro">
-                  <h2 id="skills-title" className="section-title font-display" data-reveal-lines><MaskLine>Good ideas need</MaskLine><MaskLine><em className="font-serif">good execution.</em></MaskLine></h2>
-                  <p data-reveal>I choose the tools that serve the problem, then build the whole thing.</p>
+                <div className="about-actions" data-reveal>
+                  <button
+                    type="button"
+                    className="button button--primary button--roll"
+                    data-magnetic
+                    data-cursor="MAIL"
+                    onClick={event => openContact(event.currentTarget)}
+                  >
+                    <RollingLabel arrow="↗">START A PROJECT</RollingLabel>
+                  </button>
+                  <a href="/Asset/Aniket_Barai_CV.pdf" download aria-label="Download Aniket Barai resume PDF" className="button button--text button--roll" data-magnetic data-cursor="GET">
+                    <RollingLabel arrow="↘">DOWNLOAD RESUME</RollingLabel>
+                  </a>
                 </div>
-                <StackGallery />
               </div>
             </section>
 
-            {/* 03B / HOW I BUILD KINETIC BANNER + ROADMAP */}
-            <RoadmapSection />
-
-            {/* 04 / EXPERIENCE */}
+            {/* 03 / EXPERIENCE */}
             <section id="experience" className="experience-section section-space" aria-labelledby="experience-title">
               <div className="content-width section-content">
-                <SectionTop number="04" label="EXPERIENCE" right="REAL WORK, REAL RESPONSIBILITY" />
+                <SectionTop number="03" label="EXPERIENCE" right="REAL WORK, REAL RESPONSIBILITY" />
                 <div className="experience-grid">
                   <div className="experience-grid__intro">
                     <h2 id="experience-title" className="section-title font-display" data-reveal-lines><MaskLine>From brief</MaskLine><MaskLine>to <em className="font-serif">browser.</em></MaskLine></h2>
@@ -460,62 +438,14 @@ function PortfolioSite({ introOpen }) {
                     </article>
                   </div>
                 </div>
-
-                {/* Dual-shadow floating SVG icon benefits grid */}
-                <BenefitsGrid />
               </div>
             </section>
 
-            {/* 05 / EDUCATION & ACHIEVEMENTS */}
-            <section id="education" className="education-section section-space" aria-labelledby="education-title">
-              <div className="content-width section-content">
-                <SectionTop number="05" label="FOUNDATIONS" right="LEARNING BY DOING" />
-                <h2 id="education-title" className="section-title font-display" data-reveal-lines><MaskLine>Always learning.</MaskLine><MaskLine><em className="font-serif">Always building.</em></MaskLine></h2>
-                <div className="education-grid">
-                  <div data-reveal>
-                    <h3 className="eyebrow education-grid__label">EDUCATION / 01—02</h3>
-                    <article className="education-entry">
-                      <span className="eyebrow">SEP 2024 — PRESENT</span>
-                      <h4>Diploma in Computer Engineering</h4>
-                      <p>Government Polytechnic Mumbai</p>
-                      <strong><Odometer value="93.33%" label="93.33 percent Sem 4" /> <span>SEM 4</span></strong>
-                    </article>
-                    <article className="education-entry">
-                      <span className="eyebrow">MAR 2024</span>
-                      <h4>SSC Board</h4>
-                      <p>Guru Nanak High School, Mumbai</p>
-                      <strong><Odometer value="90%" label="90 percent SSC score" /> <span>SSC SCORE</span></strong>
-                    </article>
-                  </div>
-                  <div data-reveal>
-                    <h3 className="eyebrow education-grid__label">NOTABLE MOMENTS / 01—02</h3>
-                    <div className="achievement achievement--interactive">
-                      <strong className="font-serif">1<sup>st</sup></strong>
-                      <p>
-                        Technical quiz winner<br />
-                        <span>Government Polytechnic Thane · 2026 · Among 20 teams</span>
-                      </p>
-                    </div>
-                    <div className="achievement achievement--interactive">
-                      <strong className="font-serif">15<sup>+</sup></strong>
-                      <p>
-                        Participated in 15+ Tech Events<br />
-                        <span>2024 — Present</span>
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* 05B / INTERACTIVE FAQ ACCORDION */}
-            <FaqSection scrollTo={scrollTo} onOpenContact={openContact} />
-
-            {/* 06 / CONTACT */}
+            {/* 04 / CONTACT */}
             <section id="contact" className="contact-section section-space" aria-labelledby="contact-title">
               <div className="ghost-word font-display" data-parallax aria-hidden="true">HELLO</div>
               <div className="content-width section-content">
-                <SectionTop number="06" label="CONTACT" right="THE NEXT PROJECT STARTS HERE" />
+                <SectionTop number="04" label="CONTACT" right="THE NEXT PROJECT STARTS HERE" />
                 <p className="contact-section__overline eyebrow" data-reveal><span className="availability__dot availability__dot--pulse" /> AVAILABLE FOR INTERNSHIPS &amp; FREELANCE</p>
                 <h2 id="contact-title" className="contact-title font-display" data-reveal-lines><MaskLine>Have something</MaskLine><MaskLine><em className="font-serif">worth building?</em></MaskLine></h2>
                 {/* Kinetic hover-marquee CTA opening interactive Let's Talk composer */}

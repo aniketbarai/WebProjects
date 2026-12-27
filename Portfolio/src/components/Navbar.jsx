@@ -4,11 +4,8 @@ import { createPortal } from 'react-dom';
 const MobileMenu = lazy(() => import('./MobileMenu'));
 const links = [
   ['projects', 'Work'],
-  ['about', 'About'],
-  ['skills', 'Expertise'],
-  ['roadmap', 'Roadmap'],
+  ['about', 'About Me'],
   ['experience', 'Experience'],
-  ['faq', 'FAQ'],
   ['contact', 'Contact'],
 ];
 

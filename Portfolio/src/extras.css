@@ -48,199 +48,6 @@
   }
 }
 
-/* --------------------------------------------------------------------------
-   2. Achievement Number Fit (keeps "15+" crisp on one line)
-   -------------------------------------------------------------------------- */
-.achievement strong {
-  flex: 0 0 auto;
-  white-space: nowrap;
-  min-width: clamp(92px, 10.5vw, 152px);
-}
-
-@media (max-width: 640px) {
-  .achievement {
-    gap: 18px !important;
-  }
-
-  .achievement strong {
-    min-width: 78px !important;
-    font-size: clamp(3.3rem, 12vw, 4.4rem) !important;
-  }
-}
-
-/* --------------------------------------------------------------------------
-   3. Organized About Hub (unifies Story & Connect, Domains, Principles)
-   -------------------------------------------------------------------------- */
-.about-hub {
-  margin-top: clamp(44px, 5vw, 72px);
-  padding-top: clamp(28px, 3.2vw, 42px);
-  border-top: 1px solid var(--line);
-}
-
-.about-hub__bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px 20px;
-  margin-bottom: clamp(22px, 2.8vw, 34px);
-}
-
-.about-hub__kicker {
-  color: var(--muted);
-  font-size: 0.62rem;
-  letter-spacing: 0.14em;
-}
-
-.about-hub__tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 85%, var(--paper));
-  border: 1px solid var(--line);
-  max-width: 100%;
-}
-
-.about-hub__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 38px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--muted);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease, transform 0.14s ease;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.about-hub__tab:hover {
-  color: var(--ink);
-}
-
-.about-hub__tab:active {
-  transform: scale(0.96);
-}
-
-.about-hub__tab-num {
-  opacity: 0.55;
-  font-variant-numeric: tabular-nums;
-}
-
-.about-hub__tab-count {
-  padding: 1px 6px;
-  border-radius: 999px;
-  font-size: 0.55rem;
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  color: inherit;
-}
-
-.about-hub__tab.is-active {
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.35);
-}
-
-.about-hub__tab.is-active .about-hub__tab-num {
-  color: var(--accent);
-  opacity: 1;
-}
-
-.about-hub__tab.is-active .about-hub__tab-count {
-  background: color-mix(in srgb, var(--paper) 16%, transparent);
-}
-
-@keyframes about-hub-enter {
-  from { opacity: 0; transform: translate3d(0, 12px, 0); }
-  to   { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-
-.about-hub__panel {
-  animation: about-hub-enter 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-/* Remove excess outer vertical spacing of child blocks when neatly organized inside AboutHub */
-.about-hub .spotlight-layout,
-.about-hub .domains-block {
-  margin-top: 0 !important;
-  padding-top: 0 !important;
-  border-top: 0 !important;
-}
-
-.about-hub .domains-grid {
-  margin-top: clamp(20px, 2.5vw, 32px) !important;
-}
-
-.principles-head--embedded {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px 32px;
-  margin-bottom: clamp(22px, 2.6vw, 32px);
-}
-
-.principles-embedded__title {
-  font-size: clamp(1.9rem, 3.4vw, 3rem);
-  font-weight: 600;
-  letter-spacing: -0.055em;
-  line-height: 1;
-  margin: 0;
-}
-
-.principles-embedded__title em {
-  color: var(--accent-text);
-  font-style: italic;
-  font-weight: 400;
-}
-
-.principles-head--embedded p {
-  max-width: 44ch;
-  color: var(--muted);
-  font-size: 0.94rem;
-  line-height: 1.55;
-  margin: 0;
-}
-
-@media (max-width: 720px) {
-  .about-hub__bar {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
-  .about-hub__tabs {
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .about-hub__tabs::-webkit-scrollbar {
-    display: none;
-  }
-
-  .about-hub__tab {
-    flex: 1 0 auto;
-    justify-content: center;
-    padding: 0 13px;
-    font-size: 0.6rem;
-    min-height: 36px;
-  }
-
-  .principles-head--embedded {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-}
 
 /* --------------------------------------------------------------------------
    4. Interactive Mini Puzzle Arcade (replaces "How I ship a product" card)
@@ -484,7 +291,12 @@
   border-radius: 16px;
   background: color-mix(in srgb, #16a34a 12%, var(--paper));
   border: 1px solid color-mix(in srgb, #16a34a 45%, transparent);
-  animation: about-hub-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: arcade-win-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes arcade-win-enter {
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 .arcade-win__stars {
@@ -797,7 +609,6 @@
 
 @media (hover: hover) and (pointer: fine) {
   body.has-custom-cursor .insta-toggle,
-  body.has-custom-cursor .about-hub__tab,
   body.has-custom-cursor .arcade__tab,
   body.has-custom-cursor .arcade-reset,
   body.has-custom-cursor .arcade-win__btn,
@@ -810,7 +621,6 @@
 
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
-  .about-hub__panel,
   .arcade-win,
   .mem-card.is-wrong .mem-card__inner {
     animation: none !important;
@@ -991,7 +801,6 @@
 .stack-card__symbol { color: #463c55; font-family: 'JetBrains Mono Variable', monospace; font-size: clamp(1rem, 2vw, 1.7rem); font-weight: 600; letter-spacing: -.12em; line-height: 1; }
 .stack-card__symbol--spark { color: #216b65; font-size: clamp(1.6rem, 3vw, 2.6rem); letter-spacing: 0; }
 .stack-card__name { max-width: 90%; color: #201e1a; font-size: clamp(.53rem, .8vw, .68rem); font-weight: 700; line-height: 1.1; text-align: center; }
-.tech-badge img { width: 18px; height: 18px; object-fit: contain; }
 @media (max-width: 600px) {
   .stack-basket { margin-top: 38px; }
   .stack-basket__heading { font-size: .55rem; }
