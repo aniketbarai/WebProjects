@@ -1227,6 +1227,27 @@
     margin-top: 44px !important;
   }
 
+  .about-portrait {
+    margin-top: 30px !important;
+  }
+
+  .about-portrait img {
+    aspect-ratio: 1 / 1;
+  }
+
+  .experience-flow {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .experience-flow__step {
+    flex: 1 1 calc(50% - 4px);
+  }
+
+  .experience-flow__arrow {
+    display: none;
+  }
+
   .detail-view__top {
     padding-top: max(12px, env(safe-area-inset-top));
     background: color-mix(in srgb, var(--paper) 86%, transparent);

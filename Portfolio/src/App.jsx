@@ -336,16 +336,26 @@ function PortfolioSite({ introOpen }) {
                 <div className="about-grid">
                   <div>
                     <h2 id="about-title" className="section-title font-display" data-reveal-lines>
-                      <MaskLine>All about</MaskLine><MaskLine>the <em className="font-serif">builder.</em></MaskLine>
+                      <MaskLine>About</MaskLine><MaskLine><em className="font-serif">me.</em></MaskLine>
                     </h2>
                     <blockquote className="about-quote font-serif" data-reveal>“Engineer who ships,<br /> not just studies<span className="accent-dot">.</span>”</blockquote>
+                    <figure className="about-portrait" data-reveal>
+                      <picture>
+                        <source srcSet="/Asset/Aniket_latest-sm.webp" media="(max-width: 640px)" type="image/webp" />
+                        <source srcSet="/Asset/Aniket_latest.webp" type="image/webp" />
+                        <img src="/Asset/Aniket_latest.jpg" alt="Portrait of Aniket Barai, founder of PrimeCodeStudio" width="1592" height="1592" loading="lazy" decoding="async" />
+                      </picture>
+                      <figcaption>
+                        <span>ANIKET BARAI</span>
+                        <span>MUMBAI, INDIA</span>
+                      </figcaption>
+                    </figure>
                   </div>
                   <div className="about-copy" data-reveal>
-                    <p>I&apos;m <strong className="about-highlight">Aniket Barai</strong> — a full-stack developer and the founder of <strong className="about-highlight">PrimeCodeStudio</strong>, building production web products from Mumbai, India. Since February 2026, I&apos;ve taken freelance projects all the way from the first conversation through development, deployment, and clean handover. No demo code, no buzzwords — just software that actually works.</p>
-                    <p>I&apos;m currently studying <strong className="about-highlight">Computer Engineering</strong> at <strong className="about-highlight">Government Polytechnic Mumbai</strong>, where I&apos;ve also served as Class Representative across three semesters. My diploma Sem 4 score of <strong className="about-highlight">93.33%</strong> reflects the same discipline I bring to every build: careful planning, honest progress updates, and work that holds up under real users.</p>
-                    <p>Through PrimeCodeStudio I&apos;ve shipped live client platforms — <strong className="about-highlight">CRAFTON</strong>, a full-stack bag e-commerce store managing <strong className="about-highlight">500+ products</strong> with role-based admin dashboards, warranty claims, and order tracking; and <strong className="about-highlight">Wedding Bingo</strong>, a cinematic wedding portfolio with a custom content-management system behind it. Alongside client work, I build experiments like <strong className="about-highlight">SignSpace</strong> (hand-tracking and air-drawing with OpenCV &amp; MediaPipe), <strong className="about-highlight">Interview PrepAI</strong>, <strong className="about-highlight">HackAware</strong>, and the <strong className="about-highlight">Ochi Design</strong> study.</p>
-                    <p>My core stack is <strong className="about-highlight">MERN</strong> — MongoDB, Express, React, Node.js — plus <strong className="about-highlight">Next.js, PostgreSQL, Tailwind CSS</strong>, and <strong className="about-highlight">JWT authentication</strong>. I also write Java and Python, integrate media pipelines with Cloudinary and ImageKit, and I&apos;m actively upskilling in <strong className="about-highlight">AI/ML, computer vision, and DevOps</strong> so every product I ship is faster, smarter, and easier to run in production.</p>
-                    <p>Above all, I care about craft that survives launch: readable code, accessible interfaces, purposeful motion, and support that doesn&apos;t disappear the day the site goes live. If you have a product worth building, I&apos;d love to hear about it.</p>
+                    <p>I&apos;m <strong className="about-highlight">Aniket Barai</strong> — a full-stack developer and the founder of <strong className="about-highlight">PrimeCodeStudio</strong>, building real web products from Mumbai, India. Since February 2026, I&apos;ve taken freelance projects all the way from the first conversation to development, deployment, and a clean handover. No demo code, no buzzwords — just software that works.</p>
+                    <p>I&apos;m studying <strong className="about-highlight">Computer Engineering</strong> at <strong className="about-highlight">Government Polytechnic Mumbai</strong>, where I&apos;ve also served as Class Representative across three semesters. My diploma Sem 4 score of <strong className="about-highlight">93.33%</strong> reflects the discipline I bring to every build: careful planning, honest updates, and work that holds up for real users.</p>
+                    <p>Through PrimeCodeStudio I&apos;ve shipped live client platforms — <strong className="about-highlight">CRAFTON</strong>, a bag e-commerce store managing <strong className="about-highlight">500+ products</strong> with admin dashboards and order tracking, and <strong className="about-highlight">Wedding Bingo</strong>, a cinematic wedding portfolio with a content-management system behind it. Alongside client work, I build experiments like <strong className="about-highlight">SignSpace</strong>, <strong className="about-highlight">Interview PrepAI</strong>, <strong className="about-highlight">HackAware</strong>, and the <strong className="about-highlight">Ochi Design</strong> study.</p>
+                    <p>Above all, I care about craft that survives launch: clean, readable work, clear communication, and support that doesn&apos;t disappear the day the site goes live. If you have a product worth building, I&apos;d love to hear about it.</p>
                     <div className="about-stats about-stats--quad">
                       <div>
                         <Odometer value="02" label="Two client projects delivered" className="about-stat-num" />
@@ -381,8 +391,8 @@ function PortfolioSite({ introOpen }) {
                     <dd>Internships &amp; freelance full-stack projects</dd>
                   </div>
                   <div>
-                    <dt className="eyebrow">CORE STACK</dt>
-                    <dd>MERN · Next.js · AI/ML · Computer Vision · DevOps</dd>
+                    <dt className="eyebrow">WHAT I BUILD</dt>
+                    <dd>Products from idea to launch — storefronts, dashboards, content sites</dd>
                   </div>
                 </dl>
 
@@ -406,36 +416,53 @@ function PortfolioSite({ introOpen }) {
             {/* 03 / EXPERIENCE */}
             <section id="experience" className="experience-section section-space" aria-labelledby="experience-title">
               <div className="content-width section-content">
-                <SectionTop number="03" label="EXPERIENCE" right="REAL WORK, REAL RESPONSIBILITY" />
+                <SectionTop number="03" label="EXPERIENCE" right="TRUSTED WITH THE WORK" />
                 <div className="experience-grid">
                   <div className="experience-grid__intro">
                     <h2 id="experience-title" className="section-title font-display" data-reveal-lines><MaskLine>From brief</MaskLine><MaskLine>to <em className="font-serif">browser.</em></MaskLine></h2>
-                    <p data-reveal>Not just what I know. What I&apos;ve been trusted to do.</p>
+                    <p data-reveal>Not just what I know — what I&apos;ve been trusted to do. Two live client builds, handled from the first conversation to a clean handover.</p>
                   </div>
-                  <div className="timeline timeline--tracked">
-                    <div className="timeline__line" aria-hidden="true"><div className="timeline__line-fill" /></div>
-                    <article className="timeline__item" data-reveal>
-                      <span className="timeline__date eyebrow">FEB 2026 — PRESENT</span>
-                      <div>
-                        <h3>Freelance Full-Stack Developer</h3>
-                        <p className="timeline__place">Self-employed · PrimeCodeStudio · Mumbai, India</p>
-                        <p>Two client projects delivered end to end: requirements, development, deployment, and handover. Building storefronts, dashboards, and content experiences that work outside a demo.</p>
-                        <div className="timeline__steps eyebrow">
-                          <span className="timeline__step-chip">BRIEF</span><span>→</span>
-                          <span className="timeline__step-chip">BUILD</span><span>→</span>
-                          <span className="timeline__step-chip">DEPLOY</span><span>→</span>
-                          <span className="timeline__step-chip">HANDOVER</span>
+                  <div className="experience-body">
+                    <div className="experience-flow" data-reveal>
+                      <span className="experience-flow__step">
+                        <span className="experience-flow__num">01</span>
+                        <span className="experience-flow__label">Brief</span>
+                      </span>
+                      <span className="experience-flow__arrow" aria-hidden="true">→</span>
+                      <span className="experience-flow__step">
+                        <span className="experience-flow__num">02</span>
+                        <span className="experience-flow__label">Build</span>
+                      </span>
+                      <span className="experience-flow__arrow" aria-hidden="true">→</span>
+                      <span className="experience-flow__step">
+                        <span className="experience-flow__num">03</span>
+                        <span className="experience-flow__label">Deploy</span>
+                      </span>
+                      <span className="experience-flow__arrow" aria-hidden="true">→</span>
+                      <span className="experience-flow__step">
+                        <span className="experience-flow__num">04</span>
+                        <span className="experience-flow__label">Handover</span>
+                      </span>
+                    </div>
+                    <div className="timeline timeline--tracked">
+                      <div className="timeline__line" aria-hidden="true"><div className="timeline__line-fill" /></div>
+                      <article className="timeline__item" data-reveal>
+                        <span className="timeline__date eyebrow">FEB 2026 — PRESENT</span>
+                        <div>
+                          <h3>Freelance Full-Stack Developer</h3>
+                          <p className="timeline__place">Self-employed · PrimeCodeStudio · Mumbai, India</p>
+                          <p>Two client projects delivered end to end — requirements, development, deployment, and handover. Building storefronts, dashboards, and content experiences that work outside a demo.</p>
                         </div>
-                      </div>
-                    </article>
-                    <article className="timeline__item" data-reveal>
-                      <span className="timeline__date eyebrow">THREE SEMESTERS</span>
-                      <div>
-                        <h3>Class Representative</h3>
-                        <p className="timeline__place">Government Polytechnic Mumbai</p>
-                        <p>Coordinated academic activities and helped keep communication flowing between students and faculty across three consecutive semesters.</p>
-                      </div>
-                    </article>
+                      </article>
+                      <article className="timeline__item" data-reveal>
+                        <span className="timeline__date eyebrow">THREE SEMESTERS</span>
+                        <div>
+                          <h3>Class Representative</h3>
+                          <p className="timeline__place">Government Polytechnic Mumbai</p>
+                          <p>Coordinated academic activities and kept communication clear between students and faculty across three consecutive semesters.</p>
+                        </div>
+                      </article>
+                    </div>
                   </div>
                 </div>
               </div>
