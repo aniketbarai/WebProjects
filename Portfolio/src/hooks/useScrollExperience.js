@@ -5,12 +5,7 @@ const navSectionMap = [
   ['hero', 'hero'],
   ['projects', 'projects'],
   ['about', 'about'],
-  ['principles', 'about'],
-  ['skills', 'skills'],
-  ['roadmap', 'roadmap'],
   ['experience', 'experience'],
-  ['education', 'experience'],
-  ['faq', 'faq'],
   ['contact', 'contact'],
 ];
 const clamp = (min, max, value) => Math.max(min, Math.min(max, value));
@@ -19,13 +14,8 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
   let frame = 0;
   const cards = mobileMotion ? [...document.querySelectorAll('.project-card')] : [];
   const work = mobileMotion ? document.querySelector('.work-section') : null;
-  const roadmapList = document.querySelector('.roadmap-list');
-  const roadmapFill = document.querySelector('.roadmap-rail__fill');
   const timeline = document.querySelector('.timeline');
   const timelineFill = document.querySelector('.timeline__line-fill');
-  const kineticBanner = mobileMotion ? document.querySelector('.kinetic-banner') : null;
-  const kineticLeft = kineticBanner?.querySelector('.kinetic-banner__row--left');
-  const kineticRight = kineticBanner?.querySelector('.kinetic-banner__row--right');
   const ghostWords = mobileMotion ? [...document.querySelectorAll('.ghost-word')] : [];
 
   if (mobileMotion) work?.classList.add('work-section--mobile-motion');
@@ -40,26 +30,10 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
     const progress = document.querySelector('.nav-progress');
     if (progress) progress.style.transform = `scaleX(${window.scrollY / max})`;
 
-    if (roadmapList && roadmapFill) {
-      const r = roadmapList.getBoundingClientRect();
-      const p = clamp(0, 1, (window.innerHeight * 0.72 - r.top) / Math.max(1, r.height));
-      roadmapFill.style.transform = `scaleY(${p})`;
-    }
     if (timeline && timelineFill) {
       const r = timeline.getBoundingClientRect();
       const p = clamp(0, 1, (window.innerHeight * 0.75 - r.top) / Math.max(1, r.height));
       timelineFill.style.transform = `scaleY(${p})`;
-    }
-
-    // Opposing scroll-scrubbed kinetic "HOW I BUILD" marquee rows on mobile
-    if (kineticBanner && kineticLeft && kineticRight) {
-      const kr = kineticBanner.getBoundingClientRect();
-      if (kr.bottom > -40 && kr.top < window.innerHeight + 40) {
-        const kp = (window.innerHeight - kr.top) / (window.innerHeight + kr.height);
-        const shift = (kp - 0.5) * 140;
-        kineticLeft.style.transform = `translate3d(${(-shift).toFixed(1)}px, 0, 0)`;
-        kineticRight.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
-      }
     }
 
     // Subtle scroll parallax for section watermark typography on mobile
@@ -99,8 +73,6 @@ function mountNativeSpy(onSectionChange, mobileMotion) {
     cancelAnimationFrame(frame);
     work?.classList.remove('work-section--mobile-motion');
     cards.forEach(card => card.style.removeProperty('--mobile-parallax'));
-    kineticLeft?.style.removeProperty('transform');
-    kineticRight?.style.removeProperty('transform');
     ghostWords.forEach(word => word.style.removeProperty('transform'));
   };
 }

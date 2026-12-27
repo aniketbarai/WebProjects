@@ -3,8 +3,7 @@ import { useEffect, useState } from 'react';
 const DOCK_ITEMS = [
   { id: 'projects', label: 'Work' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Stack' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'experience', label: 'Experience' },
 ];
 
 function DockIcon({ id }) {
@@ -24,21 +23,18 @@ function DockIcon({ id }) {
           <path d="M4.5 16.5c.8-3 2.9-4.5 5.5-4.5s4.7 1.5 5.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
         </svg>
       );
-    case 'skills':
+    case 'experience':
       return (
         <svg {...props}>
-          <path d="m7 6-4 4 4 4M13 6l4 4-4 4M11.2 4.5l-2.4 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="6" cy="5" r="1.8" stroke="currentColor" strokeWidth="1.5" />
+          <circle cx="6" cy="15" r="1.8" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M6 7v8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M9.5 15h6.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M16 12.5l1.5-1.5 1.5 1.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       );
-    case 'faq':
     default:
-      return (
-        <svg {...props}>
-          <circle cx="10" cy="10" r="7" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M8.1 8a2 2 0 1 1 2.8 1.8c-.6.3-.9.7-.9 1.4v.4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-          <circle cx="10" cy="14" r=".85" fill="currentColor" />
-        </svg>
-      );
+      return null;
   }
 }
 
@@ -64,11 +60,7 @@ export default function MobileDock({ active, scrollTo, onOpenContact, hidden }) 
     };
   }, []);
 
-  const activeIdx = DOCK_ITEMS.findIndex(item =>
-    active === item.id ||
-    (item.id === 'skills' && active === 'roadmap') ||
-    (item.id === 'about' && active === 'experience'),
-  );
+  const activeIdx = DOCK_ITEMS.findIndex(item => active === item.id);
   const isShown = visible && !hidden;
 
   return (

@@ -10,12 +10,7 @@ const navSectionMap = [
   ['hero', 'hero'],
   ['projects', 'projects'],
   ['about', 'about'],
-  ['principles', 'about'],
-  ['skills', 'skills'],
-  ['roadmap', 'roadmap'],
   ['experience', 'experience'],
-  ['education', 'experience'],
-  ['faq', 'faq'],
   ['contact', 'contact'],
 ];
 const sceneKeys = ['x', 'y', 'z', 'scale', 'rotation', 'morph', 'cameraX', 'cameraY', 'cameraZ'];
@@ -158,7 +153,7 @@ export function mountDesktopScroll({ lenisRef, pinRef, onSectionChange }) {
       });
     });
 
-    // Staggered spring-like card reveals (domains, bento principles, pillars, benefits).
+    // Staggered spring-like card reveals.
     gsap.utils.toArray('[data-stagger-group]').forEach(group => {
       const items = group.querySelectorAll('[data-stagger-item]');
       if (!items.length) return;
@@ -194,46 +189,7 @@ export function mountDesktopScroll({ lenisRef, pinRef, onSectionChange }) {
       });
     });
 
-    // Opposing scroll-scrubbed kinetic "HOW I BUILD" banner.
-    const bannerLeft = document.querySelector('.kinetic-banner__row--left');
-    const bannerRight = document.querySelector('.kinetic-banner__row--right');
-    if (bannerLeft && bannerRight) {
-      gsap.fromTo(bannerLeft, { xPercent: 4 }, {
-        xPercent: -16,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.kinetic-banner',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.9,
-        },
-      });
-      gsap.fromTo(bannerRight, { xPercent: -16 }, {
-        xPercent: 4,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.kinetic-banner',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 0.9,
-        },
-      });
-    }
-
-    // Vertical scroll-filling progress rail on Roadmap & Experience timeline.
-    const roadmapFill = document.querySelector('.roadmap-rail__fill');
-    if (roadmapFill) {
-      gsap.fromTo(roadmapFill, { scaleY: 0 }, {
-        scaleY: 1,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.roadmap-list',
-          start: 'top 72%',
-          end: 'bottom 68%',
-          scrub: 0.5,
-        },
-      });
-    }
+    // Vertical scroll-filling progress rail on the Experience timeline.
     const timelineFill = document.querySelector('.timeline__line-fill');
     if (timelineFill) {
       gsap.fromTo(timelineFill, { scaleY: 0 }, {
