@@ -252,6 +252,11 @@ button:disabled { cursor: not-allowed; }
 .about-facts dd { font-family: 'Space Grotesk Variable', sans-serif; font-size: clamp(1.05rem, 1.5vw, 1.55rem); font-weight: 500; letter-spacing: -.03em; line-height: 1.35; }
 .about-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: clamp(48px, 6vw, 90px); }
 
+/* Clean portrait card for the About Me page. */
+.about-portrait { margin-top: clamp(34px, 4vw, 56px); border-radius: var(--card-corner); overflow: hidden; background: var(--card); border: 1px solid var(--line); box-shadow: 0 24px 48px -32px rgba(23, 23, 20, .4); }
+.about-portrait img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.about-portrait figcaption { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); font-family: 'JetBrains Mono Variable', monospace; font-size: .58rem; color: var(--muted); letter-spacing: .04em; }
+
 /* A lightweight continuous loop, independent of device power or GSAP. */
 .workflow { --workflow-accent: #ff4d00; margin-top: clamp(100px, 12vw, 200px); padding: clamp(28px, 3vw, 52px); border-radius: var(--card-corner); background: var(--ink); box-shadow: 0 18px 38px #1717141f; color: var(--paper); }
 :root[data-theme='dark'] .workflow { --workflow-accent: #b83200; }
@@ -269,15 +274,18 @@ button:disabled { cursor: not-allowed; }
 .experience-grid { display: grid; grid-template-columns: .9fr 1fr; gap: clamp(70px, 10vw, 200px); padding-top: clamp(100px, 10vw, 165px); }
 .experience-grid__intro { align-self: start; }
 .experience-grid__intro p { max-width: 260px; margin-top: 38px; color: var(--muted); }
+.experience-body { display: flex; flex-direction: column; }
+.experience-flow { display: flex; align-items: stretch; gap: 10px; margin-bottom: clamp(40px, 5vw, 68px); }
+.experience-flow__step { flex: 1; display: flex; flex-direction: column; gap: 7px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--card-corner); background: var(--card); }
+.experience-flow__num { font-family: 'JetBrains Mono Variable', monospace; font-size: .56rem; color: var(--accent-text); letter-spacing: .06em; }
+.experience-flow__label { font-family: 'Space Grotesk Variable', sans-serif; font-size: .95rem; font-weight: 600; letter-spacing: -.02em; line-height: 1.2; }
+.experience-flow__arrow { display: grid; place-items: center; color: var(--muted); font-size: 1.1rem; }
 .timeline { border-top: 1px solid var(--ink); }
 .timeline__item { display: grid; grid-template-columns: minmax(125px, 33%) 1fr; gap: 24px; padding: 31px 0 52px; border-bottom: 1px solid var(--line); }
 .timeline__date { color: var(--accent-text); }
 .timeline__item h3 { font-family: 'Space Grotesk Variable', sans-serif; font-size: clamp(1.45rem, 2vw, 2.3rem); font-weight: 600; letter-spacing: -.055em; line-height: 1.1; }
 .timeline__place { margin-top: 10px; color: var(--muted); font-size: .87rem; }
 .timeline__item p:not(.timeline__place) { max-width: 480px; margin-top: 26px; color: var(--muted); font-size: .95rem; line-height: 1.7; }
-.timeline__steps { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 30px; color: var(--accent-text); font-size: .6rem; }
-.timeline__steps span:nth-child(even) { color: var(--muted); }
-
 
 /* High-contrast closing statement and a clear, keyboard-accessible CTA. */
 .contact-section { --contact-accent: #ff4d00; min-height: 760px; padding-bottom: clamp(80px, 9vw, 155px); background: var(--ink); color: var(--paper); }
