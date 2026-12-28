@@ -11,6 +11,7 @@ import MobileProjectDeck from './components/MobileProjectDeck';
 import MobileDock from './components/MobileDock';
 import AskAiBar from './components/AskAiBar';
 import ShowcaseMarquee from './components/ShowcaseMarquee';
+import SketchfabShowcase from './components/SketchfabShowcase';
 import Odometer from './components/Odometer';
 import RollingLabel from './components/RollingButton';
 import GamingPage from './components/GamingPage';
@@ -291,6 +292,9 @@ function PortfolioSite({ introOpen }) {
           <>
             {/* Multi-row opposing infinite project showcase reel (zeeshanali.org signature) */}
             <ShowcaseMarquee onSelectProject={openProject} />
+
+            {/* Interactive 3D Sketchfab showroom */}
+            <SketchfabShowcase theme={theme} />
 
             {/* 01 / WORK — pinned horizontal rail on desktop (>=1024px); swipeable deck of cards on mobile/tablet (<1024px). */}
             <section id="projects" className={`work-section${flags.lowPower ? ' work-section--lite' : ''}${flags.isDeckViewport ? ' work-section--deck' : ''}`} aria-labelledby="work-title">
